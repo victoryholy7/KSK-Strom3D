@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KSK: CRISIS COMMAND 3D — โรงพยาบาลเขาสุกิม</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<style>
+:root{--navy:#050e1d;--elec:#1fa2ff;--cyan:#38e1ff;--red:#ff2d3d;--orange:#ff8c1a;--green:#19c37d;--yellow:#ffd60a;--txt:#e6f0ff;--mut:#8aa3c7;--line:rgba(56,160,255,.28);--glass:rgba(7,18,38,.9)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--navy);color:var(--txt);font:14px 'Sarabun',system-ui,sans-serif}
+button,select,input{font-family:inherit}button{cursor:pointer}
+.hidden{display:none!important}.small{font-size:12px;color:var(--mut)}
+.screen{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 15%,#123a78,#071530 55%,#030912);overflow:auto;padding:24px}
+.title{font:700 clamp(28px,5vw,52px) 'Rajdhani',sans-serif;letter-spacing:2px;text-align:center;text-shadow:0 0 24px rgba(31,162,255,.6)}.title span{color:var(--red)}.title.sm{font-size:clamp(22px,3.5vw,32px)}
+.sub{color:var(--cyan);text-align:center;margin:4px 0 14px}
+.btn{background:linear-gradient(180deg,#1b4fa0,#0f2a5c);border:1px solid var(--elec);color:#fff;padding:9px 16px;border-radius:8px;font-weight:600;font-size:14px}
+.btn:hover{filter:brightness(1.25)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.red{background:linear-gradient(180deg,#d01d2e,#7a0d17);border-color:var(--red)}.btn.green{background:linear-gradient(180deg,#14a86a,#0b5e3b);border-color:var(--green)}
+.btn.orange{background:linear-gradient(180deg,#e67a10,#8a4300);border-color:var(--orange)}.btn.ghost{background:rgba(15,42,92,.35)}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:6px}.btn.big{padding:13px 24px;font-size:17px}
+.loadbar{width:min(420px,80vw);height:8px;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:16px 0 6px}
+#loadfill{height:100%;width:0;background:linear-gradient(90deg,var(--elec),var(--cyan));transition:width .3s}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(620px,100%)}
+.row{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;justify-content:center;align-items:center}
+select,input[type=text]{background:#0b1d3b;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.notice{margin-top:12px;font-size:12.5px;color:#ffd99a;background:rgba(255,140,26,.08);border:1px solid rgba(255,140,26,.35);border-radius:8px;padding:10px 14px;max-width:760px;line-height:1.6}
+.scn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;width:min(1100px,100%)}
+.scn{background:linear-gradient(160deg,rgba(15,42,92,.7),rgba(6,16,31,.9));border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer}
+.scn:hover{border-color:var(--elec)}.scn.on{border-color:var(--red);box-shadow:0 0 18px rgba(255,45,61,.35)}
+.scn .ic{font-size:30px}.scn h3{margin:6px 0 4px;font-size:16px}.scn p{font-size:12.5px;color:var(--mut);line-height:1.5}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:12px;border:1px solid var(--line);white-space:nowrap}
+.chip.ok{border-color:var(--green);color:#9ff0c9}.chip.bad{border-color:var(--red);color:#ffb3ba}.chip.warn{border-color:var(--orange);color:#ffd29e}
+#game{position:fixed;inset:0}#stage{position:absolute;inset:0}#stage canvas{display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.blabel,.ilabel,.tlabel{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:auto;cursor:pointer;border-radius:4px}
+.blabel{background:rgba(6,16,31,.8);border:1px solid var(--line);color:#cfe3ff;font-size:11px;padding:2px 7px}
+.ilabel{color:#fff;font-size:12px;padding:3px 9px;font-weight:600;border:1px solid;animation:pulse 1.1s infinite}
+.ilabel.s1{background:rgba(120,100,0,.92);border-color:var(--yellow)}.ilabel.s2{background:rgba(150,70,0,.92);border-color:var(--orange)}
+.ilabel.s3,.ilabel.s4{background:rgba(150,10,22,.95);border-color:var(--red)}.ilabel.resp{animation:none}
+@keyframes pulse{50%{box-shadow:0 0 14px currentColor}}
+.tlabel{font-size:10.5px;padding:1px 6px;font-weight:700;color:#061022}.tlabel.sel{outline:2px solid #fff}
+#topbar{position:absolute;top:0;left:0;right:0;min-height:54px;display:flex;align-items:center;gap:12px;padding:4px 10px;background:linear-gradient(180deg,rgba(4,12,26,.97),rgba(6,18,40,.9));border-bottom:1px solid var(--line);z-index:10;flex-wrap:wrap}
+.brand{font:700 18px 'Rajdhani',sans-serif;white-space:nowrap}.brand span{color:var(--red)}
+#tbClock{font:700 24px 'Rajdhani',sans-serif;color:var(--cyan)}
+.tb-ctrl{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.grp{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.grp button,.grp select{background:rgba(15,42,92,.4);border:none;color:#dbe9ff;padding:6px 9px;font-size:13px;border-right:1px solid var(--line);border-radius:0}
+.grp button.on{background:var(--elec);color:#fff}.grp button.danger{background:rgba(255,45,61,.3)}
+.panel{position:absolute;top:62px;bottom:72px;background:var(--glass);border:1px solid var(--line);border-radius:10px;overflow:auto;z-index:9}
+#left{left:8px;width:280px;padding:10px}#right{right:8px;width:390px;display:flex;flex-direction:column}
+.sec{margin-bottom:12px}.sec-h{font:600 12.5px 'Rajdhani',sans-serif;letter-spacing:1.5px;color:var(--cyan);border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:6px;display:flex;justify-content:space-between}
+.gauge{font:700 44px 'Rajdhani',sans-serif;text-align:center;line-height:1}
+.meter{display:grid;grid-template-columns:112px 1fr 30px;align-items:center;gap:6px;font-size:12.5px;margin:3px 0}
+.bar{height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}.bar>i{display:block;height:100%;transition:width .4s}
+.res{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;padding:2px 0;border-bottom:1px dashed rgba(56,160,255,.12)}.res b.low{color:var(--red)}
+.wx{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wx div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:6px;padding:5px;text-align:center;font-size:11.5px}
+.wx b{display:block;font:700 19px 'Rajdhani',sans-serif;color:#fff}
+.tabs{display:flex;border-bottom:1px solid var(--line);flex-shrink:0}
+.tabs button{flex:1;background:none;border:none;color:var(--mut);padding:9px 4px;font-size:13px;border-bottom:2px solid transparent}
+.tabs button.on{color:#fff;border-bottom-color:var(--elec)}.tabs b{background:var(--red);color:#fff;border-radius:8px;padding:0 6px;font-size:11px}
+#tabBody{overflow:auto;padding:10px;flex:1}
+.card{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:8px;padding:9px;margin-bottom:8px}
+.card.s3,.card.s4{border-left:4px solid var(--red)}.card.s2{border-left:4px solid var(--orange)}.card.s1{border-left:4px solid var(--yellow)}
+.card.done{opacity:.6;border-left:4px solid var(--green)}.card h4{font-size:13.5px;margin-bottom:3px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.sev{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-right:4px}
+.sev.s1{background:var(--yellow);color:#000}.sev.s2{background:var(--orange);color:#000}.sev.s3,.sev.s4{background:var(--red);color:#fff}
+.pbar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:5px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--elec),var(--green))}
+#bottom{position:absolute;left:8px;right:8px;bottom:8px;height:56px;background:var(--glass);border:1px solid var(--line);border-radius:10px;z-index:9;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#tl{position:relative;height:18px;border-radius:4px;overflow:hidden;display:flex}
+#tl .ph{height:100%;font-size:10.5px;display:flex;align-items:center;padding-left:6px;white-space:nowrap;overflow:hidden;border-right:1px solid rgba(255,255,255,.25)}
+#tlNow{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px #fff;z-index:2}
+.tick{position:absolute;top:2px;width:7px;height:14px;border-radius:2px;transform:translateX(-50%)}
+#ticker{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfe3ff}
+#tooltip{position:fixed;z-index:30;pointer-events:none;background:rgba(4,12,26,.95);border:1px solid var(--elec);border-radius:6px;padding:6px 10px;font-size:12.5px;max-width:280px}
+#bldInfo{position:absolute;left:298px;top:70px;width:340px;z-index:11;background:var(--glass);border:1px solid var(--elec);border-radius:10px;padding:12px;max-height:70vh;overflow:auto}
+#dpad{position:absolute;left:20px;bottom:84px;z-index:12;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:4px}
+#dpad button{background:rgba(15,42,92,.75);border:1px solid var(--elec);color:#fff;border-radius:10px;font-size:20px;touch-action:none}
+#mobBtns{display:none}
+#pauseBanner{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(255,140,26,.92);color:#000;font-weight:700;padding:4px 16px;border-radius:14px}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(2,6,14,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal-box{background:linear-gradient(170deg,#0c2149,#06122a);border:1px solid var(--elec);border-radius:12px;width:min(860px,100%);max-height:92vh;overflow:auto;padding:18px}
+.modal-box.wide{width:min(1200px,100%)}.modal-box h2{font-size:19px;margin-bottom:6px}.modal-box h3{font-size:15px;margin-top:10px}
+.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0;font-size:11.5px}
+.chain span{padding:3px 8px;border-radius:5px;border:1px solid var(--line)}.chain span.on{border-color:var(--yellow);color:var(--yellow)}.chain i{font-style:normal;color:var(--mut)}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer;line-height:1.5}
+.opt:hover{border-color:var(--elec)}.opt input{margin-top:4px}
+.q{background:rgba(31,162,255,.08);border-left:3px solid var(--elec);padding:10px;border-radius:6px;margin:8px 0;line-height:1.6}
+.fb{padding:12px;border-radius:8px;margin:10px 0;line-height:1.7}
+.fb.q3{background:rgba(25,195,125,.14);border:1px solid var(--green)}.fb.q2{background:rgba(31,162,255,.12);border:1px solid var(--elec)}
+.fb.q1{background:rgba(255,140,26,.12);border:1px solid var(--orange)}.fb.q0{background:rgba(255,45,61,.14);border:1px solid var(--red)}
+.ind{display:inline-block;font-size:11px;padding:1px 6px;margin:2px;border-radius:4px;background:rgba(56,225,255,.12);border:1px solid rgba(56,225,255,.35);cursor:help}
+.ind.pr{background:rgba(25,195,125,.25);border-color:var(--green)}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+table.t th{background:#123060;position:sticky;top:0}
+.aar-box{width:min(1100px,100%);background:rgba(6,16,31,.95);border:1px solid var(--elec);border-radius:12px;padding:20px;margin:auto}
+.aar-box h2{color:var(--cyan);font-size:17px;margin:18px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.aar-box ul{padding-left:20px;line-height:1.7}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:rgba(31,162,255,.08);border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}.kpi b{display:block;font:700 26px 'Rajdhani',sans-serif}
+#toasts{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{background:rgba(6,16,31,.95);border:1px solid var(--elec);border-radius:8px;padding:8px 14px;font-size:13px;max-width:90vw;transition:.4s}
+.toast.alert{border-color:var(--red);background:rgba(90,8,16,.95)}.toast.ok{border-color:var(--green)}.toast.warn{border-color:var(--orange)}.toast.out{opacity:0}
+@media (max-width:980px){
+ #left,#right{display:none;top:auto;bottom:70px;height:62vh;left:6px;right:6px;width:auto;z-index:20}
+ #left.open{display:block}#right.open{display:flex}
+ #mobBtns{display:flex;position:absolute;right:10px;bottom:72px;z-index:21;gap:8px}
+ #mobBtns button{width:46px;height:46px;border-radius:50%;border:1px solid var(--elec);background:rgba(15,42,92,.9);color:#fff;font-size:20px}
+ #bldInfo{left:6px;right:6px;width:auto;top:auto;bottom:72px}.tb-hide{display:none!important}.grid2{grid-template-columns:1fr}
+}
+@media print{
+ html,body{overflow:visible;height:auto;background:#fff}
+ body>*:not(#aar){display:none!important}
+ #aar{position:static;display:block!important;background:#fff;padding:0;overflow:visible}
+ .aar-box{border:none;background:#fff}.aar-box *{color:#000!important;background:transparent!important}
+ table.t th,table.t td{border:1px solid #999}.noprint{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="loading" class="screen">
+  <h1 class="title">KSK: CRISIS COMMAND <span>3D</span></h1>
+  <div class="sub">Realistic Hospital Emergency Response Simulation</div>
+  <div class="loadbar"><div id="loadfill"></div></div>
+  <div id="loadstep" class="small">กำลังเริ่มระบบ...</div>
+</div>
+
+<div id="start" class="screen hidden">
+  <div class="chip bad">โรงพยาบาลเขาสุกิม · จังหวัดจันทบุรี</div>
+  <h1 class="title">KSK: CRISIS COMMAND <span>3D</span></h1>
+  <div class="sub">Hospital Emergency Simulation · ICS · BCP · 117 Vulnerability Indicators · AAR</div>
+  <div class="grid2">
+    <button class="btn big red" data-act="newGame">▶ เริ่มภารกิจใหม่</button>
+    <button class="btn big ghost hidden" id="btnResume" data-act="resume">⟲ เล่นต่อจากครั้งก่อน</button>
+    <button class="btn ghost" data-act="recent">📊 ประวัติการซ้อม (Google Sheets)</button>
+    <button class="btn ghost" data-act="vuln">🧩 แบบประเมิน 117 ตัวชี้วัด (Before/After)</button>
+  </div>
+  <div class="row">
+    <label>คุณภาพกราฟิก <select id="selQualityStart"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+    <label>โหมด <select id="selMode"><option value="training">ฝึกอบรม (หยุดเวลาขณะตัดสินใจ)</option><option value="exercise">ซ้อมจริง (เวลาเดินต่อเนื่อง)</option></select></label>
+    <label><input type="checkbox" id="chkSound" checked> เสียงประกอบ</label>
+  </div>
+  <div>สถานะ Google Sheets API: <span id="apiStart" class="chip warn">กำลังตรวจสอบ...</span> <span id="queueInfo" class="small"></span></div>
+  <div class="notice">⚠️ ฉาก 3D เป็น<b>โมเดลจำลองเบื้องต้น (พื้นที่สมมติ)</b> อ้างอิงผังจากภาพมุมสูง ตำแหน่งและหน้าที่ของอาคารบางหลังเป็นการสันนิษฐาน แก้ได้ที่ <code>BUILDINGS</code> และใส่โมเดล GLB จริงได้ที่ <code>CONFIG.MODELS</code><br>ผลการซ้อม<b>ไม่ใช่หลักฐาน</b>ว่าความเปราะบางลดลงจริง คะแนน After ต้องประเมินจากหลักฐานจริงแยกต่างหาก</div>
+</div>
+
+<div id="select" class="screen hidden">
+  <h2 class="title sm">เลือกสถานการณ์ภัยพิบัติ</h2>
+  <div id="scnGrid" class="scn-grid"></div>
+  <div class="row"><input type="text" id="inFacil" placeholder="ผู้ควบคุมการซ้อม (Facilitator)" style="width:260px"><input type="text" id="inParts" placeholder="หน่วยงาน / ผู้เข้าร่วม" style="width:260px"></div>
+  <div class="acts"><button class="btn ghost" data-act="toStart">← กลับ</button><button class="btn red big" id="btnLaunch" data-act="launch" disabled>🚨 เริ่มสถานการณ์</button></div>
+</div>
+
+<div id="game" class="hidden">
+  <div id="stage"></div>
+  <div id="labels"></div>
+  <header id="topbar">
+    <div class="brand"><b>KSK</b> CRISIS COMMAND <span>3D</span></div>
+    <div class="tb-hide" style="max-width:250px;line-height:1.25"><div id="tbScn">-</div><div id="tbRound" class="small">-</div></div>
+    <div style="text-align:center;line-height:1.1"><div id="tbClock">T+00:00</div><div id="tbWall" class="small"></div></div>
+    <div class="tb-hide" style="display:flex;gap:6px"><span id="chipApi" class="chip warn">API</span><span id="chipSave" class="chip">ยังไม่บันทึก</span></div>
+    <div class="tb-ctrl">
+      <div class="grp" id="grpSpeed"><button data-speed="0" title="หยุด/เล่น (Space)">⏸</button><button data-speed="1" class="on">1x</button><button data-speed="2">2x</button><button data-speed="4">4x</button></div>
+      <div class="grp" id="grpCam"><button data-cam="orbit" class="on" title="หมุนกล้อง 360° (1)">🛰️</button><button data-cam="bird" title="Bird's Eye View (2)">🗺️</button><button data-cam="fps" title="First Person — WASD (3)">👁️</button><button data-cam="tps" title="Third Person — WASD (4)">🧍</button></div>
+      <div class="grp"><button data-act="routes" title="เส้นทางอพยพ/รถพยาบาล">🛣️</button><button data-act="labels" class="on" title="ป้ายชื่ออาคาร">🏷️</button><button data-act="sound" class="on" title="เสียง">🔊</button><select id="selQuality" title="คุณภาพกราฟิก"><option value="low">Low</option><option value="medium">Med</option><option value="high">High</option></select></div>
+      <div class="grp"><button data-act="saveNow" title="บันทึกลง Google Sheets">💾</button><button data-act="endGame" class="danger" title="จบสถานการณ์และสร้าง AAR">🏁</button></div>
+    </div>
+  </header>
+  <aside id="left" class="panel">
+    <div class="sec"><div class="sec-h"><span>HOSPITAL READINESS</span><span id="eocChip"></span></div><div id="readiness" class="gauge">--</div><div id="readinessTxt" class="small" style="text-align:center"></div></div>
+    <div class="sec"><div class="sec-h">CRITICAL INFRASTRUCTURE</div><div id="meters"></div></div>
+    <div class="sec"><div class="sec-h">RESOURCE AVAILABILITY</div><div id="resources"></div>
+      <div class="acts"><button class="btn sm orange" data-act="request">📦 ขอสนับสนุนทรัพยากร</button><button class="btn sm" id="btnEOC" data-act="eoc">🏛️ เปิดศูนย์ EOC</button></div></div>
+    <div class="sec"><div class="sec-h">WEATHER & DISASTER MONITOR</div><div id="weather" class="wx"></div></div>
+  </aside>
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="inc" class="on">เหตุการณ์ <b id="incCount">0</b></button><button data-tab="team">ทีม</button><button data-tab="bcp">BCP/117</button><button data-tab="log">Log</button><button data-tab="score">คะแนน</button></div>
+    <div id="tabBody"></div>
+  </aside>
+  <footer id="bottom"><div id="tl"></div><div id="ticker">พร้อมรับสถานการณ์</div></footer>
+  <div id="tooltip" class="hidden"></div>
+  <div id="bldInfo" class="hidden"></div>
+  <div id="dpad" class="hidden"><span></span><button data-dir="up">▲</button><span></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
+  <div id="mobBtns"><button data-act="tgLeft">📊</button><button data-act="tgRight">📋</button></div>
+  <div id="pauseBanner" class="hidden">⏸ หยุดเวลาชั่วคราว</div>
+</div>
+
+<div id="aar" class="screen hidden" style="justify-content:flex-start"><div id="aarBox" class="aar-box"></div></div>
+<div id="modal" class="modal hidden"><div id="modalBox" class="modal-box"></div></div>
+<div id="toasts"></div>
+<noscript><div style="padding:40px">ต้องเปิดใช้งาน JavaScript เพื่อใช้งาน KSK: CRISIS COMMAND 3D</div></noscript>
+
+<script type="module">
+/* =====================================================================
+   KSK: CRISIS COMMAND 3D v2.1.0  (ไฟล์เดียว ครบทุกโมดูล)
+   1) 3D Engine: make3D / make2D (สำรองเมื่อไม่มี WebGL)
+   2) Game Logic: Game.tick   3) Scenario Engine: INC + SCN
+   4) Command & Team: Game.dispatch / route()   5) Scoring: Score
+   6) BCP & Vulnerability: VULN + VulnStore   7) AAR: AAR + export
+   8) GAS API: API + Queue + Sync
+   ===================================================================== */
+
+/* ===== 0. CONFIG ===== */
+const CONFIG={
+ API_URL:'https://script.google.com/macros/s/AKfycbxHUnrcRFR2nF9Zv_Pkd_pv_YGaJwAcbq7L0wfmyaT0gOPQ_nufwOP6j7SA2c_G8OVUYQ/exec',
+ VERSION:'CC3D-2.1.0',LS_SES:'kskcc3d.session',LS_Q:'kskcc3d.queue',LS_AFTER:'kskcc3d.vulnAfter',LS_SET:'kskcc3d.settings',
+ SPM:3,            // วินาทีจริงต่อ 1 นาทีในเกม (ที่ 1x)
+ END:170,          // ความยาวสถานการณ์ (นาทีในเกม)
+ TEAM_SPEED:60,AMB_SPEED:90,
+ MODELS:{}         // ตัวอย่าง {IPD:'models/ipd.glb', OPD_ER:'models/opd.glb'}
+};
+const QUALITY={low:{pr:1,sh:false,map:1024,rain:1500,trees:180},medium:{pr:1.5,sh:true,map:2048,rain:3500,trees:320},high:{pr:2,sh:true,map:4096,rain:6000,trees:450}};
+const Settings={quality:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'low':'medium',sound:true,mode:'training',
+ load(){try{const d=JSON.parse(localStorage.getItem(CONFIG.LS_SET)||'{}');['quality','sound','mode'].forEach(k=>{if(d[k]!==undefined)this[k]=d[k];});}catch(e){}},
+ save(){localStorage.setItem(CONFIG.LS_SET,JSON.stringify({quality:this.quality,sound:this.sound,mode:this.mode}));}};
+
+/* ===== UTIL ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmtT=m=>{m=Math.max(0,m);return 'T+'+String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');};
+const avg=(a,d=0)=>a.length?a.reduce((x,y)=>x+y,0)/a.length:d;
+const D2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const mColor=v=>v>=70?'#19c37d':v>=45?'#ffd60a':v>=25?'#ff8c1a':'#ff2d3d';
+const sevHex=s=>s>=3?0xff2d3d:s===2?0xff8c1a:0xffd60a;
+function seeded(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function segDist(p,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz;const t=L?clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L,0,1):0;return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz);}
+function toast(m,c=''){const box=$('#toasts'),el=document.createElement('div');el.className='toast '+c;el.textContent=m;box.appendChild(el);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>el.classList.add('out'),3600);setTimeout(()=>el.remove(),4100);}
+function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
+
+/* ===== 1. DATA ===== */
+const TEAMS={
+ CMD:{name:'ทีมบัญชาการเหตุการณ์',short:'Command',color:'#ffd60a',hex:0xffd60a,icon:'🎖️',role:'IC, Safety Officer, Liaison — สั่งการ จัดลำดับความสำคัญ ประสานภายนอก (ควรประจำ EOC)'},
+ MED:{name:'ทีมการแพทย์และดูแลผู้ป่วย',short:'Medical',color:'#ff5a6a',hex:0xff3b4e,icon:'🩺',role:'แพทย์ พยาบาล — ดูแลผู้ป่วย คัดกรอง เคลื่อนย้าย ส่งต่อ'},
+ SUP:{name:'ทีมสนับสนุนและระบบสาธารณูปโภค',short:'Support',color:'#ff9a33',hex:0xff8c1a,icon:'🛠️',role:'ช่างไฟฟ้า ประปา ก๊าซทางการแพทย์ ซ่อมบำรุง ยานพาหนะ'},
+ ADM:{name:'ทีมบริหารและประสานงาน',short:'Admin',color:'#4db8ff',hex:0x2ea8ff,icon:'📋',role:'พัสดุ การเงิน IT สื่อสาร ประชาสัมพันธ์ กำลังคน'}};
+const TEAM_IDS=['CMD','MED','SUP','ADM'];
+const OWNERS={CMD:'ผู้บัญชาการเหตุการณ์ (IC) / ผู้อำนวยการ',MED:'หัวหน้ากลุ่มการพยาบาล / ทีมนำทางคลินิก',SUP:'หัวหน้างานซ่อมบำรุงและระบบสาธารณูปโภค',ADM:'หัวหน้ากลุ่มงานบริหารทั่วไป / IT / ประชาสัมพันธ์'};
+const DOM_OWNER={HR:'งานบริหารทรัพยากรบุคคล / กลุ่มการพยาบาล',WS:'งานอนามัยสิ่งแวดล้อม / ซ่อมบำรุง',EN:'งานซ่อมบำรุง / ระบบไฟฟ้า',IN:'คณะกรรมการบริหารความเสี่ยง / ENV'};
+const METERS={power:'ระบบไฟฟ้า',it:'HOSxP/IT',comms:'การสื่อสาร',water:'น้ำประปา',medgas:'ก๊าซทางการแพทย์',building:'อาคาร/โครงสร้าง',patient:'ความปลอดภัยผู้ป่วย',hr:'บุคลากร'};
+const MW={patient:.22,power:.14,hr:.14,medgas:.12,water:.1,building:.1,it:.1,comms:.08};
+const RES={fuel:['น้ำมันดีเซล','ลิตร',1500],o2:['ถังออกซิเจนสำรอง','ถัง',40],water:['น้ำสำรอง','ลบ.ม.',120],sandbag:['กระสอบทราย','ถุง',300],staff:['บุคลากรสำรอง','คน',20],tools:['ชุดเครื่องมือ/เลื่อยยนต์','ชุด',3]};
+const REUSABLE=['staff','tools'];
+const REQUESTS=[{k:'fuel',amt:800,eta:40,src:'ผู้ค้าน้ำมันตามสัญญา'},{k:'o2',amt:20,eta:30,src:'ผู้จำหน่ายออกซิเจน (รายสำรอง)'},{k:'water',amt:40,eta:35,src:'รถน้ำ อบต. ตามข้อตกลง'},{k:'sandbag',amt:200,eta:25,src:'ปภ. / อบต.'},{k:'staff',amt:8,eta:45,src:'สสอ. / รพ.สต. / อาสาสมัคร'},{k:'tools',amt:2,eta:30,src:'อบต. / ป้องกันภัยฝ่ายพลเรือน'}];
+const PHASES=['ระยะที่ 1: แจ้งเตือนและเตรียมพร้อม','ระยะที่ 2: ตอบสนองต่อเหตุการณ์','ระยะที่ 3: ฟื้นฟูและกลับสู่ภาวะปกติ'];
+const PH_B=[0,40,125,CONFIG.END];
+const QL=['ไม่เหมาะสม','เหมาะสมบางส่วน','ค่อนข้างเหมาะสม','เหมาะสมที่สุด'];
+const DQ=[1.5,1.15,.8,.5], WQ=[1.8,1.3,1,.8];
+
+// ผังโรงพยาบาล (พื้นที่สมมติ 1 หน่วย ≈ 1 เมตร) — แก้ไขตำแหน่งได้
+const BUILDINGS=[
+ {id:'OPD_ER',name:'อาคารผู้ป่วยนอกและห้องฉุกเฉิน (OPD & ER)',short:'OPD/ER',x:-12,z:0,w:26,d:16,h:7,roof:'gable',wall:'#e8ecef',roofC:0x4b5058,door:[-12,9.6],sys:['ห้องฉุกเฉิน 24 ชม.','OPD','ห้องยา/คลังวัคซีน','Server HOSxP','ศูนย์ EOC (สมมติ)']},
+ {id:'IPD',name:'อาคารผู้ป่วยใน (IPD)',short:'IPD',x:-13,z:-23,w:22,d:15,h:9,roof:'flat',solar:true,wall:'#f1f3f5',roofC:0xcfd6dc,door:[-25,-23],sys:['หอผู้ป่วยใน','ห้องคลอด','ออกซิเจนท่อกลาง','Solar PV บนหลังคา']},
+ {id:'DENT',name:'อาคารทันตกรรม',short:'ทันตกรรม',x:13.5,z:-6,w:15,d:13,h:6,roof:'flat',wall:'#f4f4f2',roofC:0xdfe3e6,door:[5.2,-6],sys:['ยูนิตทำฟัน','ระบบลมอัด/สุญญากาศ']},
+ {id:'PCC',name:'อาคารบริการปฐมภูมิและบริการสุขภาพองค์รวม',short:'ปฐมภูมิ',x:24.5,z:9,w:18,d:12,h:7,roof:'flat',wall:'#eef0ee',roofC:0xd8dcdf,door:[34.2,9],sys:['คลินิกปฐมภูมิ','งานเยี่ยมบ้าน','ศูนย์ประสาน รพ.สต./อสม.']},
+ {id:'TTM',name:'อาคารแพทย์แผนไทยและกายภาพบำบัด',short:'แผนไทย/กายภาพ',x:16,z:23,w:13,d:13,h:6,roof:'gable',wall:'#efe9df',roofC:0x5a4a3f,door:[16,30.2],sys:['แพทย์แผนไทย','กายภาพบำบัด']},
+ {id:'LAUNDRY',name:'อาคารซักฟอก',short:'ซักฟอก',x:-39,z:-35,w:8,d:18,h:5,roof:'flat',wall:'#e6e9ec',roofC:0xcfd4d8,door:[-34.3,-35],sys:['เครื่องซักอุตสาหกรรม','ผ้าสะอาด/ผ้าติดเชื้อ']},
+ {id:'MEDGAS',name:'อาคารระบบผลิตและจ่ายก๊าซทางการแพทย์',short:'ก๊าซการแพทย์',x:-39,z:-17,w:6,d:8,h:4,roof:'flat',wall:'#dfe6ea',roofC:0x9aa5ad,door:[-35.3,-17],sys:['Manifold ออกซิเจน','ถังสำรอง','สัญญาณเตือนแรงดัน']},
+ {id:'POWER',name:'อาคารระบบไฟฟ้าและเครื่องกำเนิดไฟฟ้า',short:'ไฟฟ้า/Generator',x:32,z:-3,w:6,d:5,h:4.5,roof:'flat',wall:'#d9dde0',roofC:0x6c757d,door:[35.3,-3],sys:['หม้อแปลง','ตู้ MDB','เครื่องกำเนิดไฟฟ้า','ATS']},
+ {id:'WATER',name:'ระบบประปาและหอถังน้ำ',short:'หอถังน้ำ',x:24,z:-36,type:'tower',w:6,d:6,h:16,door:[24,-40.5],sys:['หอถังสูง','ถังน้ำใต้ดิน','ระบบเติมคลอรีน']},
+ {id:'WASTE',name:'อาคารจัดเก็บขยะทั่วไปและขยะติดเชื้อ',short:'ที่พักขยะ',x:34,z:-31,w:5,d:4,h:3,roof:'flat',wall:'#c9d2c5',roofC:0xb03a2e,door:[37,-31],sys:['ห้องพักขยะติดเชื้อ','ขยะทั่วไป']},
+ {id:'WWT',name:'ระบบบำบัดน้ำเสีย',short:'บำบัดน้ำเสีย',x:32.5,z:-41,type:'tanks',w:10,d:5,h:3,door:[37.5,-41],sys:['บ่อบำบัด','ปั๊มสูบ','ระบบฆ่าเชื้อ']},
+ {id:'STORE',name:'อาคารอเนกประสงค์/คลังพัสดุ (สมมติ)',short:'คลังพัสดุ',x:29,z:-18,type:'dome',w:13,d:17,h:7,door:[36,-18],sys:['คลังพัสดุ','พื้นที่รองรับผู้ประสบภัย']},
+ {id:'ADMIN',name:'อาคารอำนวยการ/ห้องเครือข่ายสื่อสาร (สมมติ)',short:'อำนวยการ',x:22,z:-57.5,w:18,d:9,h:7,roof:'flat',wall:'#f2f2f2',roofC:0xe5e5e5,door:[22,-52.6],sys:['งานบริหาร','ห้องเครือข่าย/เสาสื่อสาร']}];
+const BLD=Object.fromEntries(BUILDINGS.map(b=>[b.id,b]));
+const BMETER={OPD_ER:['patient','it'],IPD:['patient','building','medgas'],POWER:['power'],MEDGAS:['medgas'],WATER:['water'],ADMIN:['comms'],WWT:['water'],WASTE:['water'],STORE:['hr'],DENT:['building'],PCC:['building'],TTM:['building'],LAUNDRY:['water']};
+const HOUSES=[[-40,-58],[-30,-58],[-19,-58],[-8,-58],[3,-58],[-18,-40],[-8,-40],[2,-40],[12,-40]];
+const EOC=[-8,11.5],ASSEMBLY=[-6.5,23.5],AMB_OUT=[-17,80];
+const NODES={G:[-17,60],A:[-17,34],B:[-17,13],C:[-31,13],D:[-31,-12],S:[-31,-23],W:[-31,-35],E:[-31,-47],F:[-4,-47],H:[20,-47],I:[40,-47],J:[40,-20],K:[40,6],L:[40,34],V:[16,34],M:[4,34],N:[4,13],T:[4,-8]};
+const EDGES=[['G','A'],['A','B'],['B','C'],['C','D'],['D','S'],['S','W'],['W','E'],['E','F'],['F','H'],['H','I'],['I','J'],['J','K'],['K','L'],['L','V'],['V','M'],['M','A'],['B','N'],['N','M'],['N','T']];
+const ekey=(a,b)=>[a,b].sort().join('-');
+const FLOOD_EDGES=['A-G','A-B','A-M','B-C','B-N'];
+
+/* ----- 117 Vulnerability Indicators [ข้อความ, คะแนน Before] ----- */
+const VULN_DOM={HR:'Personnel: บุคลากร',WS:'WASH: น้ำ สุขาภิบาล และของเสีย',EN:'Energy: พลังงาน',IN:'Infrastructure: โครงสร้างพื้นฐาน'};
+const VULN_RAW={
+HR:[['ได้รับการดูแลสนับสนุน ในกรณีมีปัญหาทางด้านสุขภาพจิต การได้รับบาดเจ็บ การรักษาทางการแพทย์ พร้อมทั้งมาตรการอื่นๆที่เกี่ยวข้อง*',3],
+['มีแผนงานฉุกเฉินเพื่อรองรับในกรณีที่บุคลากรผู้ให้บริการด้านสุขภาพไม่สามารถมาปฏิบัติงานได้ หรือเกิดความล่าช้าในการปฏิบัติงาน ทั้งนี้เพื่อให้มั่นใจได้ว่าบุคลากรผู้ให้บริการด้านสุขภาพได้รับการพักผ่อนอย่างเพียงพอจากภาระการปฏิบัติงานอย่างหนักในช่วงสถานการณ์พายุ*',3],
+['มีแผนงานฉุกเฉินให้กับบุคลากรผู้ให้บริการด้านสุขภาพในการป้องกันอันตรายทางด้านชีวภาพและเคมี',2],
+['มีโครงการฟื้นฟูและให้ความช่วยเหลือตามความต้องการของบุคลากรผู้ให้บริการด้านสุขภาพหลังเหตุการณ์พายุ',2],
+['มีการจัดทำแผนเพื่อสำรองบุคลากรในการเป็นอาสาสมัครโดยทำหน้าที่ให้ความช่วยเหลือกับบุคลากรผู้ให้บริการด้านสุขภาพในระหว่างเหตุการณ์พายุ*',2],
+['มีการจัดสรรอุปกรณ์ป้องกันส่วนบุคคลให้กับบุคลากร โดยเฉพาะพนักงานทำความสะอาด ตัวอย่างอุปกรณ์ เช่น รองเท้าบู๊ท แว่นครอบตา ถุงมือ หน้ากากอนามัย เป็นต้น*',2],
+['มีการจัดหาอาหารและน้ำที่สะอาดในระหว่างที่เกิดเหตุการณ์ภัยพิบัติ เช่น พายุ*',2],
+['ได้รับการฝึกความรู้ด้านสาธารณสุข อันตรายจากการเปลี่ยนแปลงสภาพภูมิอากาศ และผลกระทบต่อสุขภาพจากพายุประเภทต่างๆ',3],
+['มีความรู้ ประสบการณ์ และทรัพยากร ในการลด/จัดการความเสี่ยงที่อาจเกิดกับโรงพยาบาลและชุมชนจากพายุ*',2],
+['มีความพร้อมและสามารถจัดการลดความเสี่ยงเองได้',2],
+['มีความพร้อมในการให้บริการด้านสาธารณสุขมูลฐานกับชุมชน หากมีเหตุจำเป็น',2],
+['ได้รับการฝึกอบรมเรื่องการจัดการสารเคมีอันตรายในภาวะฉุกเฉิน',3],
+['ได้รับการฝึกอบรมเรื่องการประเมินความเสี่ยงจากอันตรายในรูปแบบต่างๆ',2],
+['ได้รับการฝึกอบรมเรื่องการควบคุณคุณภาพน้ำในสภาวะฉุกเฉินหรือในช่วงที่มีภัยพิบัติ',2],
+['ได้รับการฝึกอบรมเรื่องการบำรุงรักษาอุปกรณ์ไฟฟ้าทั้งในสถานการณ์ปกติ และในภาวะฉุกเฉิน',2],
+['มีการฝึกอบรมให้กับบุคลากรในการประเมินภาวะความเครียดหลังประสบภัยรุนแรงในชีวิต และสามารถแก้ไขปัญหาได้อย่างรวดเร็ว',3],
+['มีสื่อสารภายในองค์กรอย่างมีระบบในสถานการณ์ภาวะฉุกเฉินเป็นพิเศษ*',2],
+['สามารถประเมินสถานการณ์ในการเคลื่อนย้ายและขนส่งบุคลากรในระหว่างที่มีน้ำท่วมและกระแสลมแรงได้',2],
+['มีส่วนร่วมกับชุมชนในการประชุมวางแผนกรณีเกิดเหตุภัยพิบัติ นำความรู้ด้านอันตรายที่เกิดจากพายุที่ได้มาใช้ในการเตรียมจัดการความเสี่ยง มีวิธีในการตอบโต้ได้อย่างเหมาะสม และมีมาตรการในปรับตัวให้เข้ากับสถานการณ์ได้',3],
+['มีการสื่อสารข้อมูลความปลอดภัยด้านการอุปโภคบริโภคน้ำและอาหารที่ชัดเจน ทั้งในขณะเกิดเหตุและหลังเหตุการณ์พายุ',2],
+['มีการฝึกอบรมและสื่อสารเส้นทางในการอพยพที่ชัดเจนให้กับบุคลากรในสถานการณ์ฉุกเฉิน',2],
+['มีแผนการทำงานและขั้นตอนการทำงานในภาวะที่เกิดพายุอย่างชัดเจน',2],
+['มีการให้ความรู้กับประชาชนในชุมชนเพื่อช่วยให้คนในชุมชนสามารถจัดการสถานการณ์เพื่อลดความเสี่ยงจากผลกระทบของพายุได้',3],
+['มีการให้ความรู้กับประชาชนในชุมชนในการเผชิญกับความเสี่ยงที่อาจเกิดขึ้นจากน้ำท่วม',3]],
+WS:[['มีแผนในการประเมินปรับปรุงเพื่อระบุพื้นที่ โครงสร้างภายใน และการให้บริการที่อาจเสี่ยงภัยหากมีพายุในระยะ 50 ถึง 100 ปี',3],
+['มีการระบุลักษณะของน้ำดื่มที่ปลอดภัย และมีการปรับปรุงการประเมินความเสี่ยงเพื่อวางแผนแนวทางการใช้น้ำและแหล่งสำรองน้ำใช้',3],
+['มีการตรวจประเมินความเสียหายที่อาจเกิดขึ้นต่อระบบสุขาภิบาลจากพายุอยู่เป็นประจำ',2],
+['มีข้อมูลที่มั่นใจได้ว่าการติดตั้งระบบจ่ายน้ำไม่ทำให้เกิดการปนเปื้อน',2],
+['มีการติดตามตรวจสอบคุณภาพน้ำดื่มทั้งในขณะที่เกิดพายุและหลังการเกิดเหตุการณ์',2],
+['มีการตรวจสอบท่อระบายน้ำเสียและซ่อมแซมเครื่องสูบน้ำไว้ล่วงหน้า สำหรับการใช้ในสถานการณ์ที่มีพายุ',2],
+['มีระบบน้ำใต้ดินตามธรรมชาติที่ช่วยลดความเสี่ยง ความเสียหายของสิ่งของ สิ่งอำนวยความสะดวก อาคารสถานที่ จากน้ำท่วมได้',2],
+['มีมาตรการในการป้องกันแหล่งเพาะพันธุ์ยุง',1],
+['มีตารางการสูบสิ่งปฏิกูลออกจากบ่อ',2],
+['มีสถานที่พักสำหรับของเสียทางการแพทย์',1],
+['มีระบบกำจัดของเสียที่ปลอยภัยทั้งก่อน ขณะ และหลังน้ำท่วม',2],
+['มีแนวทางในการขนส่งของเสียทางการแพทย์ ของเสียอันตรายอย่างปลอดภัยในขณะที่เกิดน้ำท่วม',2],
+['มีพื้นที่ปลอดภัยที่ใช้ในการจัดเก็บสารเคมี สารกัมมันตรังสี และสารอันตรายทางชีวภาพซึ่งยกสูงจากระดับพื้นปกติ',2],
+['มีถังสำหรับเก็บน้ำใช้ที่ปลอดภัยจากการปนเปื้อนในขณะที่เกิดน้ำท่วม',2],
+['มีอุปกรณ์ เครื่องมือที่ใช้สำหรับการปรับปรุงคุณภาพน้ำดื่มในบริเวณโรงพยาบาล',1],
+['มีการติดตั้งวาล์วกันการไหลย้อนของน้ำใช้',1],
+['มีบ่อหรือถังสำหรับเก็บกักสิ่งปฏิกูลที่สามารถใช้งานได้แม้ในขณะที่เกิดน้ำท่วม',1],
+['มีแนวทางในการติดตามตรวจสอบคุณภาพน้ำเพื่อเฝ้าระวังโรคที่เกิดจากน้ำเป็นสื่อ',1],
+['มีถังขยะที่กักเก็บของเสียอย่างมิดชิด ป้องกันสัตว์นำโรคได้',1],
+['มีแผนที่ที่ประเมินพื้นที่เสี่ยงภัยได้ว่า โครงสร้างอาคาร หรือพื้นที่บริเวณใดที่เสี่ยงต่อการได้รับความเสียหายจากการเกิดพายุ น้ำท่วม หรือดินถล่ม',2],
+['มีแผนสำรองน้ำใช้ฉุกเฉิน',2],
+['มีการจัดทำแผนงานที่ได้ระบุไว้แล้วว่า คุณภาพของน้ำที่ปลอดภัยต้องมีลักษณะอย่างไร และหน้าที่สถานะการทำงานของแต่ละหน่วยของระบบการจ่ายน้ำต้องทำอย่างไร ได้แก่ ถังเก็บน้ำ วาล์วท่อ และระบบการจ่ายสารฆ่าเชื้อโรคในน้ำ)',2],
+['มีแผนฉุกเฉินในการจัดหาแหล่งน้ำใช้ที่ปลอดภัยทั้งในระยะสั้นและระยะยาว แม้ในขณะที่มีพายุ',2]],
+EN:[['การประเมินระบบพลังงานอย่างสม่ำเสมอเพื่อให้มั่นใจว่าสามารถรับมือต่อพายุและลดกระทบลงได้',3],
+['การสำรองเครื่องกำเนิดไฟฟ้าฉุกเฉิน ซึ่งสามารถใช้ได้ครอบคลุมหรืออย่างน้อยใช้สำหรับการบริการในพื้นที่และอุปกรณ์สำคัญ',2],
+['การตรวจสอบเครื่องกำเนิดไฟฟ้าสำรองฉุกเฉินเป็นระยะ',1],
+['การบ่งชี้พื้นที่สำคัญภายในสถานพยาบาลที่อาจต้องใช้พลังงานฉุกเฉินเมื่อต้องการ',1],
+['มีพื้นที่ปลอดภัยสำหรับป้องกันเครื่องกำเนิดไฟฟ้าสำรองจากน้ำท่วม',3],
+['มีเทอร์โมมิเตอร์วัดอุณหภูมิในช่องแช่เย็นและช่องแช่แข็งเพื่อประเมินว่าอาหาร วัคซีน หรือเวชภัณฑ์สำคัญที่ต้องรักษาอุณหภูมินั้นปลอดภัย',2],
+['มีประตูไฟฟ้าที่สามารถเปิดด้วยมือได้ง่ายเพื่อออกจากห้องในระหว่างไฟฟ้าดับ',2],
+['มีแสงสว่างช่วงกลางวันเพียงพอเพื่อให้มั่นใจว่าเพียงพอต่อการมองเห็นเมื่อเกิดไฟฟ้าดับ',2],
+['มีคู่มือหรือแนวทางที่ชัดเจนเพื่อกระตุ้นบุคลากรให้ปฏิบัติอย่างปลอดภัย',3],
+['มีแผนฉุกเฉินสำหรับเหตุการณ์ไฟฟ้าดับทั้งในระยะสั้นและระยะยาว',2],
+['มีการทำงานร่วมกับหน่วยงานที่ให้บริการไฟฟ้าเพื่อป้องกันการหยุดชะงักของการให้บริการ',2],
+['มีแผนการจัดการหากเกิดการให้บริการพลังงานที่ไม่ต่อเนื่องหรือระบบพลังงานล้มเหลว',2],
+['มีแผนหรือข้อกำหนดเพื่อบ่งชี้ถึงแนวทางทั้งหมดสำหรับลดการใช้พลังงานในภาพรวม',2],
+['มีแผนฉุกเฉินเพื่อให้มั่นใจว่ามีแสงสว่างอย่างเพียงพอ มีการสื่อสารอย่างเพียงพอ',2]],
+IN:[['มีองค์ความรู้ ประสบการณ์ (พิจารณาจากความเสียหายครั้งก่อนหน้า) และทรัพยากร (รวมถึงทรัพยากรมนุษย์ วัสดุอุปกรณ์ การเงิน ห่วงโซ่อุปทาน และโลจิสติกส์) เพื่อการจัดการลดความเสี่ยงพายุ',2],
+['จัดให้มีการประเมินความเสี่ยงด้านสภาพอากาศและความเปราะบางสำหรับสถานที่ต่างๆเพื่อระบุสถานการณ์ความเสี่ยง ความเปราะบางและความสามารถในการตอบสนองของสถานที่',2],
+['ใช้ข้อมูลการประเมินความเสี่ยงด้านสภาพอากาศและความเปราะบางเป็นข้อมูลพื้นฐานเพื่อวางแผนและจัดลำดับมาตรการลดความเสี่ยงผลกระทบ',2],
+['มีแผนประจำปีที่พิจารณาความเสี่ยงด้านสภาพอากาศว่าจะมีการเปลี่ยนแปลงอย่างไรในอนาคต',2],
+['มีการประเมินอย่างสม่ำเสมอเพื่อให้ได้ข้อมูลที่เป็นปัจจุบัน โดยพิจารณาถึงข้อมูลใหม่ด้านวิทยาศาสตร์',2],
+['มีแผนการตรวจสอบอาคารอย่างสม่ำเสมอ ทั้งภายในและภายนอก เพื่อตรวจสอบการเสื่อมสภาพ (เช่น การแตกหรือการทรุดของโครงสร้าง) เพื่อหลีกเลี่ยงหรือลดผลกระทบจากพายุ (รวมถึงน้ำท่วม)',2],
+['ประเมินสภาพและความปลอดภัยของโครงสร้างและส่วนที่ไม่ใช่โครงสร้างซึ่งได้รับผลกระทบจากพายุครั้งก่อนหน้าหรือภัยจากสภาพอากาศที่คล้ายๆกัน',2],
+['มีแผนการสื่อสารความเสี่ยงฉุกเฉินที่มีประสิทธิภาพเพื่อลดความเสี่ยงและผลกระทบต่อบุคลากรทางการแพทย์และผู้ป่วย',2],
+['มีแผนฉุกเฉินสำหรับการอพยพคน (ทั้งบุคลากรและผู้ป่วย) ก่อน ระหว่างและหลังเกิดพายุ',2],
+['มีแผนการขนถ่ายอุปกรณ์สำคัญและเวชภัณฑ์ไปยังสถานพยาบาลอื่นหรือพื้นที่จัดเก็บที่มีความปลอดภัย',2],
+['มีเครื่องมือประเมิน (เช่น แบบฟอร์ม) เพื่อประเมินความเสียหายและความต้องการพื้นฐาน ในเชิงของบุคลากรทางการแพทย์และเวชภัณฑ์เพื่อให้มั่นใจว่าโรงพยาบาลยังคงให้บริการได้ในช่วงสถานการณ์',2],
+['มีกลไกสำหรับเตรียมความพร้อมในการบำรุงรักษาซ่อมแซมอุปกรณ์สำหรับการให้บริการที่จำเป็น',2],
+['มีขั้นตอนการจัดเก็บอาหารและน้ำขวดบนชั้นที่ปลอดภัยจากน้ำปนเปื้อนในกรณีที่เกิดน้ำท่วม',2],
+['มีการกำหนดขั้นตอนหรือแผนการจัดหา ขนส่ง และจัดเก็บน้ำขวดและอาหารระหว่างสถานการณ์ฉุกเฉิน',2],
+['การประเมินปริมาณความต้องการอุปกรณ์ทางการแพทย์ที่จำเป็น ยา และเวชภัณฑ์ โดยใช้แนวโน้มที่น่าจะเกิดพายุ',2],
+['การประเมินประสิทธิภาพและความเปราะบางในแต่ละส่วนของอาคาร (ทั้งโครงสร้างและส่วนที่ไม่ใช่โครงสร้าง) ที่อาจได้รับผลกระทบจากพายุ',2],
+['การคาดการณ์ความเสียหายที่อาจเกิดขึ้นและมาตรการลดผลกระทบ',2],
+['แผนการจัดพื้นที่อยู่สำหรับบุคลากรทางการแพทย์ในกรณีต้องการที่หลบภัย',3],
+['ระบบระบายน้ำหลังคาและความเพียงพอต่อปริมาณฝนตกรุนแรง',2],
+['การตรวจสอบความรั่วซึมของหลังคาและฉนวนกันความร้อน',2],
+['ความปลอดภัยของหลังคาที่ออกแบบมาให้ทนต่อความเร็วลม 175-250 กม./ชม.',3],
+['การตรวจสอบความปลอดภัยของโครงสร้างและอุปกรณ์บนชั้นดาดฟ้าต่อลมแรง',3],
+['การออกแบบห้องเครื่องให้สามารถต้านทานน้ำท่วมหรือลมพายุได้',3],
+['การออกแบบบันไดเพื่อป้องกันลมแรง',2],
+['มาตรการกำจัดแหล่งเพาะพันธุ์ยุง',1],
+['ประตูและหน้าต่างที่ทนต่อความเร็วลม 200-250 กม./ชม.',2],
+['การติดตั้งกระจกลามิเนตหรือกระจกป้องกันพายุ',3],
+['อุปกรณ์ป้องกันหน้าต่างและประตูจากลมพายุ (Storm shutter)',3],
+['มีกำแพงเพื่อป้องกันและเป็นฉนวนกันความชื้นและเชื้อรา',3],
+['มั่นใจว่ามีการเคลื่อนย้ายอุปกรณ์และเครื่องสำรองไฟฟ้าจากชั้นใต้ดินและระดับพื้นดินเพื่อหลีกเลี่ยงความเสียหายจากน้ำท่วม',3],
+['มีข้อตกลงด้านการดูแลผู้ป่วยกับโรงพยาบาลอื่นสำหรับการให้บริการเสริมและแบ่งปันทรัพยากรทางด้านคลินิก',1],
+['มีกลไกความร่วมมือระหว่างภาคสาธารณสุขหลายๆระดับเพื่อจัดการตอบโต้และผลลัพธ์ความเสี่ยงซึ่งเป็นผลจากการให้บริการสาธารณสุขฉุกเฉินและภัยพิบัติ',1],
+['มีแผนการสำหรับการให้บริการอย่างต่อเนื่องระหว่างการเกิดพายุ และระหว่างการฟื้นฟู ผ่านทางการฝึกอบรมและประชุมเชิงปฏิบัติการ',1],
+['มีกระบวนการซ่อมแซมหรือดูแลอาคารที่คำนึงถึงผลจากสภาพอากาศที่อาจกระทบต่อความปลอดภัยและการทำงานอย่างต่อเนื่องของโรงพยาบาล',2],
+['มีพื้นที่ว่างภายในและภายนอกอาคาร เพื่อจัดเก็บและกองเสบียง (supplies) เพิ่มเติม โดยคำนึงถึงการเข้าถึงได้ ความปลอดภัย อุณหภูมิ การระบายอากาศ แสงและความชื้น',2],
+['มีแผนการฟื้นฟูหลังน้ำลดสำหรับสาธารณูปโภคทั้งหมด (ทั้งโครงสร้างและที่ไม่ใช่โครงสร้าง)',2],
+['มีระบบข้อมูลระหว่างภาคสาธารณสุขและข้อมูลอุตุนิยมวิทยาเพื่อสื่อสารความเสี่ยงด้านสภาพอากาศ',3],
+['มีแผนเพื่อทบทวน ประเมินและระบุรายการความเสี่ยงจากสภาพอากาศที่เกี่ยวข้องกับพายุในพื้นที่ที่โรงพยาบาลตั้งอยู่',3],
+['มีแผนเพื่อทบทวน ประเมินและระบุรายการความเสี่ยงจากสภาพอากาศที่เกี่ยวข้องกับพายุสำหรับเสบียงตลอดห่วงโซ่อุปทาน',3],
+['มีกระบวนการถ่ายทอดความรู้ที่ชัดเจนและสม่ำเสมอสำหรับสถานการณ์ฉุกเฉินด้านสาธารณสุข',3],
+['มีการบันทึกข้อมูลผู้ป่วยในระบบอิเล็กทรอนิกส์เพื่อให้โรงพยาบาลที่รับผู้ป่วยอพยพสามารถนำไปใช้งานได้',1],
+['มั่นใจว่ามีกระบวนการส่งต่อข้อมูลและการสื่อสารระหว่างบุลากรทางการแพทย์และผู้ตัดสินใจนโยบาย โดยเฉพาะอย่างยิ่งในช่วงสถานการณ์ที่ตึงเครียดและความต้องการในสถานการณ์ฉุกเฉิน',1],
+['มีระบบข้อมูลและระบบสื่อสารที่ปลอดภัยและมีการสำรองข้อมูล (บน cloud หรือระบบดาวเทียม)',1],
+['มีระบบข้อมูลในการติดตามตรวจสอบโรคที่เกิดจากพายุ',3],
+['มีเส้นทางเข้าออกได้มากกว่าหนึ่งเส้นทาง โดยเฉพาะอย่างยิ่งหากเกิดเหตุการณ์วิกฤตที่ต้องการเข้าถึงสถานพยาบาลหลังจากเหตุการณ์พายุ',2],
+['ทบทวนพื้นฐานการออกแบบอาคาร เทียบกับพายุ ความเร็วลม ปริมาณน้ำฝน และแผนที่ความเสี่ยง',3],
+['มีการตั้งงบประมาณสำรองเพื่อใช้สำหรับการเตรียมความพร้อมรับมือกับสถานการณ์ฉุกเฉินหรือการตอบสนองต่อเหตุการณ์พายุ',2],
+['มีการปลูกต้นไม้ในพื้นที่ปลอดภัย คือไม่ขัดขวางเส้นทางการเข้าถึงโรงพยาบาลหรือไม่หักโค่นใส่อาคารในระหว่างเกิดเหตุการณ์พายุ',2],
+['มีหน่วยงานพันธมิตรระหว่างสถานพยาบาล ชุมชน และหน่วยงานท้องถิ่นเพื่อลดความเปราะบางในพื้นที่รอบๆสถานพยาบาล',1],
+['มีการประเมินเส้นทางสาธารณะสำหรับคมนาคมที่น่าจะยังเปิดดำเนินการได้ในช่วงระหว่างหรือหลังเหตุการณ์พายุ',2],
+['มีพื้นที่จัดเก็บสารเคมีและวัสดุอันตรายอย่างปลอดภัยเพื่อหลีกเลี่ยงความเสียหายหรือการปลดปล่อยออกสู่สิ่งแวดล้อมระหว่างเหตุการณ์น้ำท่วม',2],
+['มีการประเมินปริมาณความต้องการ อุปกรณ์ทางการแพทย์ที่จำเป็น ยา การจัดหาสำหรับงานโภชนาการและห้องปฏิบัติการ อุปกรณ์ป้องกันอันตรายส่วนบุคคล อาหาร เป็นต้น โดยใช้แนวโน้มที่น่าจะเกิดพายุ',2],
+['ดำเนินการประเมินความเสี่ยงของห่วงโซ่อุปทาน (supply chain) สำหรับอุปกรณ์ทางการแพทย์ที่จำเป็นและอุปกรณ์ที่ไม่ใช่ทางการแพทย์ที่จำเป็น',2],
+['มีแผนความปลอดภัยเพื่อให้การจัดหาอุปกรณ์หรือวัสดุและการขนส่งมายังสถานพยาบาลยังคงดำเนินต่อไปได้',2],
+['มีการเข้าถึงการบริการสนับสนุนที่จำเป็นเช่น การฆ่าเชื้อโรค บริการซักล้าง ผ่านการทำข้อตกลงร่วมกับหลายหน่วยงานเพื่อให้สามารถให้บริการได้ในช่วงสถานการณ์ฉุกเฉิน',2],
+['มีการเข้าถึงการแหล่งอาหารสำรองที่จำเป็นผ่านการทำข้อตกลงกับผู้จัดขายที่หลากหลาย และผ่านข้อตกลงความร่วมมือกับหน่วยงานอื่นๆ เพื่อให้สามารถให้บริการได้ในช่วงสถานการณ์ฉุกเฉิน',2]]};
+const VULN=[];for(const d in VULN_RAW)VULN_RAW[d].forEach(([t,b],i)=>VULN.push({id:`${d}-${i+1}`,dom:d,text:t,before:b}));
+const VMAP=Object.fromEntries(VULN.map(v=>[v.id,v]));
+
+/* ===== 3. SCENARIO ENGINE — o:[ข้อความ, คุณภาพ 0–3, เหตุผล] ===== */
+const INC={
+warning:{t:'กรมอุตุนิยมวิทยาประกาศเตือนพายุและฝนตกหนัก',b:'EOC',sev:1,dr:{},req:['CMD'],w:8,r:{},ind:['IN-37','IN-38','IN-8','HR-22','HR-17','EN-1'],
+ bcp:'เปิด EOC ระดับเฝ้าระวัง + Call tree + Checklist ก่อนพายุ (น้ำมัน 72 ชม. น้ำสำรอง ตัดกิ่งไม้ ยกของขึ้นที่สูง)',
+ q:'ประกาศเตือน: ลมกระโชก 60–80 กม./ชม. ฝนตกหนักมากใน 24 ชม. ผู้บัญชาการจะสั่งการอะไรเป็นลำดับแรก?',
+ o:[['เปิด EOC ระดับเฝ้าระวัง แจ้ง Call tree ทุกทีม เดิน Checklist ก่อนพายุ (น้ำมัน 72 ชม. น้ำสำรอง ตัดกิ่งไม้ ยกของขึ้นที่สูง) และกำหนดรอบรายงานทุก 2 ชม.',3,'ครบตามหลัก ICS: มีผู้สั่งการ มีช่องทางสื่อสาร และเตรียมทรัพยากรก่อนผลกระทบมาถึง'],
+ ['แจ้งเตือนในกลุ่ม LINE ให้ทุกหน่วยเฝ้าระวัง แล้วรอดูสถานการณ์',1,'มีการสื่อสาร แต่ไม่มีผู้สั่งการและ Checklist การเตรียมทรัพยากรจึงล่าช้า'],
+ ['สั่งงานซ่อมบำรุงตรวจเครื่องกำเนิดไฟฟ้าและน้ำมัน ส่วนอื่นทำงานตามปกติ',2,'ถูกบางส่วน แต่ไม่ครอบคลุมน้ำ บุคลากร การสื่อสาร และยังไม่เปิดระบบบัญชาการ'],
+ ['ยังไม่ดำเนินการจนกว่าพายุจะเข้าจริง เพื่อไม่ให้บุคลากรตื่นตระหนก',0,'ขัดหลัก BCP — ช่วงก่อนเกิดเหตุคือช่วงที่ลดความเปราะบางได้มากที่สุด']]},
+tree_road:{t:'ต้นไม้ใหญ่หักโค่นขวางถนนทางเข้า ER',b:'ROAD',pos:[-17,24],sev:2,dr:{patient:.15,building:.03},req:['SUP'],w:14,r:{tools:1,staff:2},close:'A-B',prop:'tree',ind:['IN-48','IN-45','IN-50','HR-18','HR-6'],
+ bcp:'เส้นทางเข้าออกสำรอง (IN-45) + ทีมตัดต้นไม้พร้อม PPE + ตัดแต่งต้นไม้ริมถนนก่อนฤดูพายุ (IN-48)',
+ q:'ต้นไม้ใหญ่ล้มขวางถนนหลักหน้า ER ขณะที่รถ EMS กำลังนำผู้ป่วยเข้ามา จะสั่งการอย่างไร?',
+ o:[['ปิดกั้นพื้นที่ แจ้ง EMS ใช้เส้นทางสำรองฝั่งตะวันออก ส่งทีมสนับสนุนพร้อมเลื่อยยนต์และ PPE ตัดเปิดทาง โดยตรวจสายไฟก่อนเข้าพื้นที่',3,'ครบทั้งความปลอดภัย (ตรวจสายไฟ/PPE) และความต่อเนื่อง (เส้นทางสำรอง)'],
+ ['ให้เจ้าหน้าที่ที่อยู่ใกล้ช่วยกันลากกิ่งไม้ออกทันที',0,'เสี่ยงบาดเจ็บและไฟฟ้าดูด ไม่ประเมินความปลอดภัยก่อนเข้าพื้นที่'],
+ ['ส่งทีมช่างตัดต้นไม้ ให้รถ EMS รอหน้าประตูจนกว่าจะเปิดทางได้',1,'ทีมถูกต้อง แต่ไม่ใช้เส้นทางสำรอง ผู้ป่วยต้องรอโดยไม่จำเป็น'],
+ ['ประสาน อบต./ป้องกันภัยมาตัดต้นไม้ และให้ EMS ใช้เส้นทางสำรอง',2,'ใช้เส้นทางสำรองถูกต้อง แต่รอหน่วยภายนอกช้ากว่าทีมภายในที่มีอุปกรณ์']]},
+roof_ipd:{t:'ลมกระโชกทำหลังคาอาคารผู้ป่วยในเสียหาย น้ำฝนรั่วเข้าหอผู้ป่วย',b:'IPD',sev:2,dr:{building:.3,patient:.2},req:['SUP','MED'],w:20,r:{sandbag:20,staff:3},prop:'debris',ind:['IN-19','IN-20','IN-21','IN-22','IN-16','IN-9'],
+ bcp:'ตรวจหลังคา/รางน้ำก่อนฤดูพายุ (IN-19/IN-20) + แผนย้ายผู้ป่วยภายในอาคาร (IN-9)',
+ q:'หลังคาหอผู้ป่วยในเปิด น้ำฝนรั่วใกล้เตียงผู้ป่วยและปลั๊กไฟ มีผู้ป่วย 6 ราย ควรทำอย่างไร?',
+ o:[['ย้ายผู้ป่วยไปโซนปลอดภัยภายในอาคาร ตัดไฟวงจรที่เปียก คลุมผ้าใบชั่วคราวเมื่อลมสงบ และบันทึกความเสียหาย',3,'ผู้ป่วยปลอดภัยก่อน ตัดความเสี่ยงไฟฟ้า และซ่อมชั่วคราวอย่างปลอดภัย'],
+ ['ให้ช่างขึ้นหลังคาซ่อมทันทีระหว่างลมแรง',0,'อันตรายต่อบุคลากรมาก ห้ามทำงานบนที่สูงระหว่างลมแรง'],
+ ['วางถังรองน้ำ ให้ผู้ป่วยอยู่ที่เดิม',1,'ไม่ลดความเสี่ยงไฟฟ้าและการลื่นล้ม ผู้ป่วยยังอยู่ในพื้นที่เสี่ยง'],
+ ['ย้ายผู้ป่วยในโซนที่น้ำรั่วไปอีกฝั่งของอาคาร แล้วรอช่างหลังพายุผ่าน',2,'ผู้ป่วยปลอดภัย แต่ยังไม่ตัดไฟวงจรที่เปียกและไม่ป้องกันความเสียหายเพิ่ม']]},
+solar_damage:{t:'แผง Solar PV บนหลังคา IPD หลุดยึดจากลมแรง',b:'IPD',sev:2,dr:{power:.15,building:.1},req:['SUP'],w:16,r:{tools:1},prop:'spark',ind:['EN-1','EN-9','IN-22','EN-13'],
+ bcp:'ตรวจการยึดแผง Solar ก่อนฤดูพายุ (IN-22) + ตัดวงจร DC ทันทีเมื่อเสียหาย (EN-9)',
+ q:'แผง Solar 3 แผงหลุดยึด สายไฟ DC เสียหาย ลมยังแรง ควรทำอย่างไร?',
+ o:[['ตัดวงจรที่ Inverter/DC isolator กั้นพื้นที่ใต้หลังคา รอลมสงบแล้วให้ช่างที่ผ่านการอบรมขึ้นตรวจพร้อม PPE กันตก',3,'ปลอดภัยทั้งไฟฟ้า DC และการทำงานบนที่สูง'],
+ ['ให้ช่างขึ้นไปยึดแผงทันที',0,'อันตรายจากลมแรงและไฟฟ้า DC ที่ยังมีแรงดัน'],
+ ['ปล่อยไว้จนกว่าพายุจะผ่าน',1,'แผงอาจปลิวทำความเสียหายเพิ่ม และไฟฟ้า DC ยังเสี่ยง'],
+ ['กั้นพื้นที่ใต้หลังคาและรอลมสงบ',2,'ปลอดภัยต่อคนด้านล่าง แต่ยังไม่ตัดวงจร DC']]},
+power_out:{t:'ไฟฟ้าจาก กฟภ. ดับทั้งโรงพยาบาล',b:'POWER',sev:3,dr:{power:.8,it:.3,patient:.2},req:['SUP','MED'],w:16,r:{fuel:100,staff:2},chain:'gen_fail',prop:'spark',ind:['EN-2','EN-3','EN-4','EN-7','EN-8','EN-10','EN-11','EN-12','EN-14'],
+ bcp:'เครื่องกำเนิดไฟฟ้ารองรับ Critical load ≥72 ชม. (EN-2/EN-4) + SOP ไฟฟ้าดับ (EN-10) + ประสาน กฟภ. (EN-11)',
+ q:'ไฟฟ้าดับทั้งโรงพยาบาล ไฟฉุกเฉินติด แต่เครื่องกำเนิดไฟฟ้าไม่สลับอัตโนมัติ มีผู้ป่วยใช้เครื่องช่วยหายใจ 2 ราย ลำดับใดเหมาะสมที่สุด?',
+ o:[['แจ้ง EOC → ทีมการแพทย์ดูแลผู้ป่วยพึ่งไฟฟ้า (Ambu bag) → ช่างสตาร์ทเครื่องกำเนิดไฟฟ้าแบบ Manual จ่าย Critical load → ประสาน กฟภ. และเตรียมแผนย้ายผู้ป่วย',3,'ผู้ป่วยวิกฤตปลอดภัยก่อน แล้วกู้ระบบตาม Critical load และประสานหน่วยภายนอก'],
+ ['รอ กฟภ. แก้ไข เพราะปกติไฟจะกลับมาภายใน 30 นาที',0,'ผู้ป่วยพึ่งไฟฟ้าเสี่ยงสูง ไม่เป็นไปตาม SOP ไฟฟ้าดับ'],
+ ['สั่งช่างสตาร์ทเครื่องกำเนิดไฟฟ้าและจ่ายไฟทุกอาคารเต็มกำลัง',1,'ไม่จัดลำดับ Critical load เสี่ยงโหลดเกิน และไม่ดูแลผู้ป่วยระหว่างรอ'],
+ ['ทีมการแพทย์บีบ Ambu bag ผู้ป่วยวิกฤต และแจ้งช่างตรวจเครื่องกำเนิดไฟฟ้า',2,'ดูแลผู้ป่วยถูกต้อง แต่ขาดการรายงาน EOC การประสาน กฟภ. และแผนย้ายผู้ป่วย']]},
+gen_fail:{t:'เครื่องกำเนิดไฟฟ้าสำรองความร้อนสูง เสี่ยงดับ',b:'POWER',sev:3,dr:{power:.6,patient:.15},req:['SUP'],w:18,r:{fuel:100,tools:1},prop:'smoke',ind:['EN-3','EN-5','IN-23','HR-15','EN-9'],
+ bcp:'ทดสอบเครื่องกำเนิดไฟฟ้าเป็นระยะพร้อมบันทึก (EN-3) + ป้องกันห้องเครื่องจากน้ำ (EN-5/IN-23)',
+ q:'เครื่องกำเนิดไฟฟ้าทำงานมา 2 ชม. อุณหภูมิสูงผิดปกติ และมีน้ำซึมเข้าห้องเครื่อง ควรทำอย่างไร?',
+ o:[['ลดโหลดเหลือ Critical load ช่างสวม PPE ตรวจระบบระบายความร้อน กั้นน้ำเข้าห้องเครื่อง และเตรียมเครื่องสำรอง/รถไฟฟ้าเคลื่อนที่จาก กฟภ.',3,'ลดภาระเครื่อง ป้องกันห้องเครื่อง และรักษาบริการสำคัญ'],
+ ['ปล่อยให้เครื่องเดินต่อไปจนกว่าจะดับเอง',0,'เสี่ยงเครื่องเสียถาวรและไฟดับซ้ำโดยไม่มีแผน'],
+ ['ดับเครื่องทันทีเพื่อซ่อม',1,'Critical load ไม่มีไฟทันที ควรลดโหลดก่อน'],
+ ['ลดโหลดเหลือ ER/หอผู้ป่วยวิกฤต/ห้องคลอด แล้วเฝ้าดูอุณหภูมิ',2,'ลดโหลดถูกต้อง แต่ยังไม่แก้สาเหตุและน้ำเข้าห้องเครื่อง']]},
+cold_chain:{t:'อุณหภูมิตู้เย็นวัคซีน/ยาสูงเกิน 8°C หลังไฟฟ้าดับ',b:'OPD_ER',sev:2,dr:{patient:.1,power:.05},req:['MED'],w:12,r:{fuel:20},ind:['EN-6','EN-4','IN-15','IN-52'],
+ bcp:'เทอร์โมมิเตอร์/Data logger ในตู้เย็น (EN-6) + ตู้เย็นวัคซีนอยู่ใน Critical load (EN-4)',
+ q:'ตู้เย็นวัคซีนอุณหภูมิ 10°C มาแล้ว 40 นาที ควรทำอย่างไร?',
+ o:[['ย้ายวัคซีน/ยาไปกล่องเย็นที่มี Ice pack และเทอร์โมมิเตอร์ แยกล็อตที่สัมผัสอุณหภูมิสูง บันทึกเวลา–อุณหภูมิ และปรึกษาเภสัชกรก่อนใช้',3,'รักษา Cold chain และป้องกันการใช้วัคซีนที่เสื่อมคุณภาพ'],
+ ['ใช้วัคซีนต่อตามปกติ',0,'เสี่ยงวัคซีนเสื่อมคุณภาพ ผู้รับวัคซีนไม่ได้รับการป้องกัน'],
+ ['ทิ้งวัคซีนทั้งหมดทันที',1,'สูญเสียเกินจำเป็น ควรประเมินตามแนวทางก่อน'],
+ ['ย้ายไปกล่องเย็นและรอไฟกลับมา',2,'ถูกบางส่วน แต่ไม่ได้บันทึกและแยกล็อตเพื่อประเมินคุณภาพ']]},
+flood_gate:{t:'น้ำท่วมถนนหน้าโรงพยาบาล 40–60 ซม. รถพยาบาลเข้า–ออกไม่ได้',b:'ROAD',pos:[-17,50],sev:3,dr:{patient:.25,hr:.1},req:['ADM','SUP'],w:20,r:{sandbag:120,staff:2},chain:'flood_er',ind:['IN-45','IN-50','HR-18','IN-31','IN-32','IN-49'],
+ bcp:'จุดรับส่งผู้ป่วยทางเลือกบนพื้นที่สูง (IN-50) + ข้อตกลงส่งต่อกับโรงพยาบาลเครือข่าย (IN-31/IN-32)',
+ q:'น้ำท่วมถนนทางเข้า รถ EMS และบุคลากรกะถัดไปเข้าไม่ได้ มีผู้ป่วยรอส่งต่อ 1 ราย ควรสั่งการอย่างไร?',
+ o:[['ประสาน อบต./ปภ. ขอรถยกสูง เปิดจุดรับส่งผู้ป่วยชั่วคราวบนพื้นที่สูง แจ้ง รพ.ปลายทางตามข้อตกลง วางกระสอบทรายกั้นน้ำเข้าอาคาร และแจ้งเส้นทางสำรองให้บุคลากร',3,'ครอบคลุมการเข้าถึง เครือข่าย และการป้องกันน้ำเข้าอาคาร'],
+ ['ให้รถพยาบาลฝ่าน้ำออกไปเอง',0,'เสี่ยงรถดับกลางน้ำ ผู้ป่วยและบุคลากรอันตราย'],
+ ['เลื่อนการส่งต่อผู้ป่วยออกไปจนกว่าน้ำจะลด',1,'ผู้ป่วยอาจทรุดลง ไม่ได้ใช้เครือข่ายและเส้นทางทางเลือก'],
+ ['วางกระสอบทรายป้องกันอาคาร และขอรถยกสูงจาก ปภ.',2,'ถูกบางส่วน แต่ยังไม่ประสาน รพ.ปลายทางและไม่ได้แจ้งบุคลากร']]},
+flood_er:{t:'น้ำเริ่มไหลเข้าพื้นที่ ER/OPD ชั้นล่าง',b:'OPD_ER',sev:3,dr:{building:.35,patient:.25,it:.1},req:['SUP','MED'],w:22,r:{sandbag:100,staff:4},ind:['IN-9','IN-10','IN-13','IN-30','WS-20','IN-35'],
+ bcp:'ยกเวชภัณฑ์/อุปกรณ์ขึ้นที่สูง (IN-10/IN-30) + ย้ายจุดบริการ ER ไปพื้นที่สูง (IN-9)',
+ q:'น้ำเข้าห้อง ER สูง 10 ซม. และยังเพิ่มขึ้น เวชภัณฑ์และ Server อยู่ชั้นล่าง จะทำอย่างไร?',
+ o:[['ย้ายจุดบริการ ER ชั่วคราวไปพื้นที่สูง ยกยา/เวชภัณฑ์/อุปกรณ์ขึ้นที่สูง ตัดไฟชั้นล่างอย่างปลอดภัย วางกระสอบทรายและสูบน้ำ',3,'รักษาบริการฉุกเฉินต่อเนื่องและลดความสูญเสีย'],
+ ['ปิด ER จนกว่าน้ำจะลด',0,'ขาดความต่อเนื่องของบริการฉุกเฉินซึ่งเป็นบริการหลัก'],
+ ['วางกระสอบทรายอย่างเดียว ให้บริการต่อที่เดิม',1,'ไม่พอเมื่อระดับน้ำยังเพิ่ม เสี่ยงไฟฟ้าและผู้ป่วยลื่นล้ม'],
+ ['ยกเวชภัณฑ์ขึ้นที่สูงและวางกระสอบทราย แต่ยังให้บริการ ER ชั้นล่าง',2,'ปกป้องทรัพยากรได้ แต่ผู้ป่วยยังอยู่ในพื้นที่เสี่ยง']]},
+waste_flood:{t:'น้ำท่วมขังที่พักขยะติดเชื้อ ถุงขยะลอยออกนอกพื้นที่',b:'WASTE',sev:2,dr:{water:.2,hr:.1,patient:.05},req:['SUP'],w:14,r:{staff:2,sandbag:20},ind:['WS-10','WS-11','WS-12','WS-19','WS-17','WS-8','IN-25','HR-6'],
+ bcp:'ที่พักขยะติดเชื้อยกสูง/ปิดมิดชิด (WS-10/WS-19) + แนวทางขนส่งขยะระหว่างน้ำท่วม (WS-12) + PPE (HR-6)',
+ q:'ขยะติดเชื้อลอยออกจากที่พักขยะ น้ำยังท่วมขัง ควรทำอย่างไร?',
+ o:[['ทีมสวม PPE ครบ เก็บขยะติดเชื้อใส่ถุงแดงซ้อน 2 ชั้น ย้ายไปจุดพักชั่วคราวบนที่สูง กั้นพื้นที่ ฆ่าเชื้อบริเวณ และประสานผู้รับกำจัดเลื่อนรอบรับ',3,'ป้องกันการแพร่เชื้อ ปกป้องบุคลากร และจัดการต่อเนื่องได้'],
+ ['ปล่อยไว้จนกว่าน้ำจะลด',0,'เสี่ยงแพร่เชื้อสู่ชุมชนและแหล่งน้ำ'],
+ ['ให้พนักงานเก็บขยะด้วยมือเปล่าอย่างเร่งด่วน',1,'บุคลากรเสี่ยงติดเชื้อ ขาด PPE'],
+ ['เก็บขยะพร้อม PPE แล้ววางไว้ที่เดิม',2,'ปกป้องบุคลากรได้ แต่ขยะยังอยู่ในพื้นที่น้ำท่วม']]},
+medgas_low:{t:'แรงดันออกซิเจนท่อกลางต่ำกว่าเกณฑ์ (Low pressure alarm)',b:'MEDGAS',sev:3,dr:{medgas:.9,patient:.35},req:['SUP','MED'],w:15,r:{o2:8,staff:2},cons:{o2:.08},chain:'medgas_leak',ind:['IN-15','IN-52','IN-53','IN-54','IN-12','EN-4'],
+ bcp:'สำรองถังออกซิเจน ≥72 ชม. + ทะเบียนผู้ขายสำรอง (IN-53/IN-54) + SOP สลับ Manifold',
+ q:'สัญญาณ Low pressure ออกซิเจนดังที่หอผู้ป่วยใน มีผู้ป่วยใช้ออกซิเจน 9 ราย ควรทำอย่างไร?',
+ o:[['ทีมการแพทย์ประเมินผู้ป่วยที่ใช้ O₂ และต่อถังสำรองข้างเตียงตามลำดับความเสี่ยง ช่างสลับ Manifold ฝั่งสำรองและตรวจรอยรั่ว ฝ่ายบริหารสั่งออกซิเจนจากผู้ขายสำรอง',3,'การแพทย์และช่างทำงานพร้อมกัน ลดความเสี่ยงผู้ป่วยและแก้ที่ต้นเหตุ'],
+ ['ปิดเสียงเตือนแล้วให้ช่างไปตรวจตามรอบปกติ',0,'อันตรายร้ายแรง สัญญาณเตือนก๊าซทางการแพทย์ต้องตอบสนองทันที'],
+ ['ให้ช่างสลับ Manifold อย่างเดียว',1,'แก้ระบบได้ แต่ไม่ได้ประเมินผู้ป่วยระหว่างแรงดันตก'],
+ ['ต่อถังออกซิเจนข้างเตียงให้ผู้ป่วยทุกราย',2,'ผู้ป่วยปลอดภัย แต่ใช้ทรัพยากรมากและไม่แก้ต้นเหตุ']]},
+medgas_leak:{t:'ออกซิเจนรั่วในห้อง Manifold ใกล้แผงไฟ (เสี่ยงเพลิงไหม้)',b:'MEDGAS',sev:3,dr:{medgas:.6,hr:.1,building:.1},req:['SUP'],w:14,r:{tools:1,o2:4},prop:'spark',ind:['IN-12','HR-3','HR-12','IN-51','HR-13'],
+ bcp:'SOP ปิดวาล์วรายโซน + ผู้รับจ้างซ่อมระบบก๊าซ 24 ชม. (IN-12) + อบรมสารอันตราย (HR-12)',
+ q:'ได้ยินเสียงก๊าซรั่วในห้อง Manifold ใกล้แผงไฟฟ้า ควรทำอย่างไร?',
+ o:[['ปิดวาล์วโซนที่รั่ว ห้ามสับสวิตช์/จุดไฟใกล้จุดรั่ว ระบายอากาศ กั้นพื้นที่ สลับใช้ถังสำรองฝั่งผู้ป่วย และแจ้งผู้รับจ้างซ่อม',3,'ป้องกันไฟไหม้จากออกซิเจนเข้มข้น และคงการจ่ายก๊าซให้ผู้ป่วย'],
+ ['ใช้เทปพันท่อชั่วคราวแล้วใช้งานต่อ',0,'ไม่ปลอดภัย ออกซิเจนรั่วใกล้แผงไฟเสี่ยงเพลิงไหม้'],
+ ['ปิดวาล์วหลักทั้งโรงพยาบาลทันที',1,'หยุดการรั่วได้ แต่ผู้ป่วยทุกรายขาดออกซิเจนพร้อมกัน'],
+ ['กั้นพื้นที่และโทรเรียกผู้รับจ้าง',2,'ปลอดภัยต่อบุคลากร แต่ยังไม่ปิดวาล์วโซนและไม่สำรองก๊าซให้ผู้ป่วย']]},
+water_out:{t:'น้ำประปาหยุดจ่าย ถังสำรองลดลงต่อเนื่อง',b:'WATER',sev:2,dr:{water:.6,patient:.08,hr:.05},req:['SUP','ADM'],w:16,r:{water:10,staff:2},cons:{water:.4},chain:'water_contam',ind:['WS-14','WS-21','WS-23','WS-2','HR-7','WS-22'],
+ bcp:'แผนน้ำสำรองฉุกเฉิน 72 ชม. (WS-21/WS-23) + ข้อตกลงรถน้ำ อบต.',
+ q:'น้ำประปาหยุดจ่าย ถังสำรองเหลือประมาณ 60% คาดว่าใช้ได้ไม่ถึง 24 ชม. ควรทำอย่างไร?',
+ o:[['ประกาศมาตรการประหยัดน้ำ จัดลำดับน้ำให้ ER/ห้องคลอด/จ่ายกลาง ประสานรถน้ำ อบต.ตามข้อตกลง และตรวจคุณภาพน้ำที่รับเข้า',3,'บริหารทั้งความต้องการและแหล่งน้ำ พร้อมควบคุมคุณภาพน้ำ'],
+ ['ใช้น้ำตามปกติ รอการประปาแก้ไข',0,'ถังสำรองจะหมดก่อน บริการสำคัญหยุด'],
+ ['สั่งซื้อน้ำดื่มบรรจุขวดจำนวนมาก',1,'ช่วยเรื่องน้ำดื่ม แต่ไม่พอสำหรับงานบริการ'],
+ ['ขอรถน้ำ อบต. และให้ทุกหน่วยประหยัดน้ำ',2,'ถูกบางส่วน แต่ขาดการจัดลำดับหน่วยสำคัญและการตรวจคุณภาพน้ำ']]},
+water_contam:{t:'คลอรีนอิสระคงเหลือต่ำ สงสัยน้ำใช้ปนเปื้อน',b:'WATER',sev:2,dr:{water:.4,patient:.15},req:['SUP','MED'],w:14,r:{water:5},ind:['WS-4','WS-5','WS-18','WS-16','HR-14','HR-20','WS-15'],
+ bcp:'Water Safety Plan: เติมคลอรีน ตรวจซ้ำ ประกาศงดดื่ม เฝ้าระวังโรคที่เกิดจากน้ำ (WS-5/WS-18)',
+ q:'ผลตรวจคลอรีนอิสระคงเหลือ 0.1 mg/L (ต่ำกว่าเกณฑ์) ควรทำอย่างไร?',
+ o:[['ประกาศงดดื่มน้ำประปาชั่วคราว จัดน้ำดื่มบรรจุขวด เติมคลอรีนและตรวจซ้ำ ตรวจวาล์วกันไหลย้อน และเฝ้าระวังผู้ป่วยอุจจาระร่วง',3,'ครบทั้งการป้องกันผู้ใช้น้ำ การแก้ไขระบบ และการเฝ้าระวังโรค'],
+ ['ใช้น้ำต่อไปเพราะค่ายังไม่ถึงศูนย์',0,'เสี่ยงโรคที่เกิดจากน้ำในผู้ป่วยและบุคลากร'],
+ ['เติมคลอรีนเพิ่มแล้วใช้งานต่อทันทีโดยไม่ตรวจซ้ำ',1,'ไม่ยืนยันผลและไม่ได้สื่อสารความเสี่ยงกับผู้ใช้น้ำ'],
+ ['เติมคลอรีน ตรวจซ้ำ และแจ้งหน่วยงานให้ระวัง',2,'ถูกบางส่วน แต่ยังไม่ประกาศงดดื่มและไม่เฝ้าระวังโรค']]},
+it_down:{t:'ระบบเครือข่ายและ HOSxP ล่ม ใช้งานไม่ได้ทั้งโรงพยาบาล',b:'OPD_ER',sev:2,dr:{it:.9,patient:.12},req:['ADM'],w:18,r:{staff:1},chain:'comms_down',ind:['IN-41','IN-43','IN-42','IN-8','EN-12'],
+ bcp:'Downtime procedure (แบบฟอร์มกระดาษ) + สำรองข้อมูลนอกสถานที่/cloud (IN-43) + ส่งต่อข้อมูลผู้ป่วยได้ (IN-41)',
+ q:'HOSxP ใช้งานไม่ได้ ผู้ป่วยรอหน้า OPD/ER จำนวนมาก ยังไม่ทราบสาเหตุ ควรทำอย่างไร?',
+ o:[['ประกาศใช้ Downtime procedure (เวชระเบียน/สั่งยาแบบกระดาษ) ทีม IT ตรวจ Server/Switch ตามลำดับ แจ้งเวลาคาดการณ์ทุก 30 นาที และบันทึกย้อนหลังเมื่อระบบกลับมา',3,'บริการไม่หยุด ข้อมูลไม่สูญหาย และมีการสื่อสารสถานะชัดเจน'],
+ ['ให้ผู้ป่วยรอจนกว่าระบบจะกลับมา',0,'บริการหยุดชะงัก ผู้ป่วยวิกฤตเสี่ยงล่าช้า'],
+ ['ให้แต่ละหน่วยบันทึกกระดาษตามสะดวก',1,'บริการต่อได้ แต่ไม่มีมาตรฐาน ข้อมูลตกหล่นและบันทึกย้อนหลังยาก'],
+ ['ใช้แบบฟอร์ม Downtime และให้ IT ตรวจระบบ',2,'ถูกบางส่วน แต่ขาดการสื่อสารสถานะและแผนบันทึกย้อนหลัง']]},
+comms_down:{t:'โทรศัพท์ภายในและอินเทอร์เน็ตขัดข้อง การสื่อสารระหว่างทีมขาดช่วง',b:'ADMIN',sev:2,dr:{comms:.8,hr:.05},req:['ADM'],w:14,r:{},ind:['HR-17','IN-8','IN-42','EN-14','IN-43'],
+ bcp:'ช่องทางสื่อสารสำรอง: วิทยุสื่อสาร / Runner / โทรศัพท์ดาวเทียม + ตารางนัดรายงานที่ EOC (HR-17/EN-14)',
+ q:'โทรศัพท์ภายในและเครือข่ายใช้ไม่ได้ ทีมต่าง ๆ ไม่สามารถรายงาน EOC ได้ ควรทำอย่างไร?',
+ o:[['เปิดใช้วิทยุสื่อสารตามผังช่องความถี่ กำหนด Runner ประจำจุดสำคัญ นัดรายงานที่ EOC ทุก 30 นาที และใช้มือถือเครือข่ายอื่น/ดาวเทียมติดต่อภายนอก',3,'มีช่องทางสำรองหลายชั้นและจังหวะการรายงานที่ชัดเจน'],
+ ['รอจนกว่าระบบสื่อสารจะกลับมา',0,'ผู้บัญชาการขาดข้อมูลสถานการณ์ ตัดสินใจไม่ได้'],
+ ['ให้ทุกคนใช้มือถือส่วนตัวโทรหากันเอง',1,'สัญญาณอาจล่ม ไม่มีศูนย์กลาง ข้อมูลกระจัดกระจาย'],
+ ['แจกวิทยุสื่อสารให้หัวหน้าทีม',2,'ถูกบางส่วน แต่ไม่มีตารางรายงานและช่องทางติดต่อภายนอก']]},
+staff_short:{t:'บุคลากรกะถัดไปมาไม่ได้ 40% ทีมเดิมทำงานต่อเนื่อง 14 ชม.',b:'EOC',sev:2,dr:{hr:.6,patient:.1},req:['ADM'],w:16,r:{staff:6},ind:['HR-2','HR-5','HR-18','IN-18','HR-1','HR-16'],
+ bcp:'แผนสำรองกำลังคน/อาสาสมัคร (HR-2/HR-5) + ที่พักบุคลากร (IN-18) + ดูแลสุขภาพกายใจบุคลากร (HR-1/HR-16)',
+ q:'บุคลากรกะถัดไปมาไม่ได้เพราะเส้นทางถูกตัด ทีมเดิมเหนื่อยล้ามาก ควรทำอย่างไร?',
+ o:[['เปิดแผนสำรองกำลังคน เรียกบุคลากรที่พักใกล้/อาสาสมัคร จัดกะพักหมุนเวียน จัดที่พัก อาหาร น้ำ และลดบริการที่ไม่เร่งด่วน',3,'รักษาบริการหลักโดยไม่ให้บุคลากรล้า ซึ่งเสี่ยงต่อความผิดพลาด'],
+ ['ให้ทีมเดิมทำงานต่อจนกว่าจะมีคนมาเปลี่ยน',0,'บุคลากรล้า เสี่ยงความผิดพลาดทางคลินิกและอุบัติเหตุ'],
+ ['ปิดบริการทั้งหมดยกเว้น ER',1,'ลดภาระได้ แต่ไม่เพิ่มกำลังคนและไม่ดูแลบุคลากร'],
+ ['ขอบุคลากรจาก รพ.สต. มาช่วย',2,'ถูกบางส่วน แต่ไม่จัดกะพักและไม่ดูแลบุคลากรที่ทำงานอยู่']]},
+mci:{t:'ผู้บาดเจ็บจากพายุทยอยมาที่ ER 15 ราย (อุบัติเหตุหมู่)',b:'OPD_ER',sev:3,dr:{patient:.4,hr:.2},req:['MED','ADM'],w:22,r:{staff:4,o2:4},ind:['IN-11','IN-31','IN-32','IN-15','HR-11','IN-41'],
+ bcp:'แผนอุบัติเหตุหมู่ (Triage ขยายพื้นที่ ER) + ข้อตกลงส่งต่อกับเครือข่าย (IN-31/IN-32) + แบบประเมินความต้องการ (IN-11)',
+ q:'มีผู้บาดเจ็บทยอยมา 15 ราย (สีแดง 3 ราย) ขณะที่ ER มีเตียงรองรับ 6 เตียง ควรทำอย่างไร?',
+ o:[['ประกาศแผนอุบัติเหตุหมู่ ตั้งจุด Triage หน้า ER ขยายพื้นที่รับผู้ป่วย เรียกกำลังเสริม ประสานส่งต่อผู้ป่วยสีแดงตามข้อตกลงเครือข่าย และบันทึกข้อมูลผู้ป่วยทุกราย',3,'ใช้ระบบคัดแยกและเครือข่ายอย่างเป็นระบบ ลดการเสียชีวิตที่ป้องกันได้'],
+ ['รับผู้ป่วยตามลำดับการมาถึง',0,'ผู้ป่วยวิกฤตอาจเสียชีวิตระหว่างรอ'],
+ ['ส่งต่อผู้ป่วยทุกรายไปโรงพยาบาลจังหวัด',1,'เพิ่มภาระเครือข่ายและความเสี่ยงระหว่างเดินทางในพายุ'],
+ ['ตั้งจุด Triage และเรียกบุคลากรเสริม',2,'ถูกบางส่วน แต่ยังไม่ประสานการส่งต่อและไม่ขยายพื้นที่']]},
+recovery:{t:'สถานการณ์คลี่คลาย — ประเมินความเสียหายและแผนฟื้นฟู',b:'EOC',sev:1,dr:{},req:['CMD','ADM'],w:20,r:{},ind:['IN-36','IN-7','IN-11','HR-4','HR-16','IN-34','IN-47','IN-33'],
+ bcp:'แผนฟื้นฟูสาธารณูปโภค (IN-36) + ประเมินความเสียหายด้วยแบบฟอร์ม (IN-11) + ดูแลบุคลากรหลังเหตุการณ์ (HR-4) + งบสำรอง (IN-47)',
+ q:'พายุผ่านไปแล้ว ระบบส่วนใหญ่กลับมา ผู้บัญชาการควรดำเนินการอย่างไรในระยะฟื้นฟู?',
+ o:[['ประเมินความเสียหายทุกระบบด้วยแบบฟอร์ม จัดลำดับการซ่อม ทบทวนสต็อกและเติมทรัพยากร ดูแลสุขภาพกายใจบุคลากร ทำ AAR ภายใน 72 ชม. และปรับแผน BCP',3,'ครบวงจรการฟื้นฟูและการเรียนรู้เพื่อลดความเปราะบางครั้งต่อไป'],
+ ['ปิด EOC และกลับสู่การทำงานปกติทันที',0,'ไม่ประเมินความเสียหายแฝงและไม่เกิดการเรียนรู้'],
+ ['ซ่อมสิ่งที่เสียหายตามที่แต่ละหน่วยแจ้งมา',1,'ไม่มีการจัดลำดับและไม่ได้ทบทวนแผน'],
+ ['ประเมินความเสียหายและซ่อมแซม แล้วปิด EOC',2,'ฟื้นฟูได้ แต่ขาด AAR การดูแลบุคลากร และการปรับแผน BCP']]}
+};
+const SCN={
+ STORM:{n:'วาตภัย (พายุและลมแรง)',ic:'🌪️',d:'พายุลมแรง ฝนตกหนัก ต้นไม้หักโค่น หลังคาเสียหาย ไฟฟ้าดับ การสื่อสารขัดข้อง',wx:{wind:95,rain:.9,flood:.25},ev:[[0,'warning'],[42,'tree_road'],[52,'roof_ipd'],[60,'solar_damage'],[72,'power_out'],[90,'comms_down'],[104,'mci'],[128,'recovery']]},
+ FLOOD:{n:'อุทกภัย (น้ำท่วม)',ic:'🌊',d:'ระดับน้ำเพิ่มขึ้นตามเวลา ถนนถูกตัดขาด น้ำเข้า ER ขยะติดเชื้อ น้ำปนเปื้อน',wx:{wind:45,rain:1,flood:1.1},ev:[[0,'warning'],[45,'flood_gate'],[62,'flood_er'],[80,'waste_flood'],[95,'staff_short'],[112,'water_contam'],[128,'recovery']]},
+ POWER:{n:'ระบบไฟฟ้าขัดข้อง',ic:'⚡',d:'ไฟดับทั้งโรงพยาบาล เครื่องกำเนิดไฟฟ้ามีปัญหา Cold chain และระบบ IT ได้รับผลกระทบ',wx:{wind:20,rain:.2,flood:0},ev:[[5,'power_out'],[48,'gen_fail'],[64,'cold_chain'],[88,'it_down'],[128,'recovery']]},
+ MEDGAS:{n:'ระบบก๊าซทางการแพทย์ขัดข้อง',ic:'🫁',d:'แรงดันออกซิเจนต่ำ ก๊าซรั่วเสี่ยงเพลิงไหม้ ทีมช่างและทีมการแพทย์ต้องประสานกัน',wx:{wind:10,rain:0,flood:0},ev:[[5,'medgas_low'],[50,'medgas_leak'],[85,'staff_short'],[128,'recovery']]},
+ WATER:{n:'ระบบน้ำประปาขัดข้อง',ic:'🚱',d:'น้ำไม่ไหล ถังสำรองลดระดับ คุณภาพน้ำผิดปกติ หน่วยงานต่าง ๆ ได้รับผลกระทบ',wx:{wind:10,rain:0,flood:0},ev:[[5,'water_out'],[55,'water_contam'],[85,'staff_short'],[128,'recovery']]},
+ IT:{n:'ระบบ IT และการสื่อสารขัดข้อง',ic:'📡',d:'เครือข่ายล่ม HOSxP ใช้ไม่ได้ การสื่อสารระหว่างทีมขาดช่วง',wx:{wind:15,rain:.1,flood:0},ev:[[5,'it_down'],[45,'comms_down'],[75,'mci'],[128,'recovery']]},
+ COMBO:{n:'พายุร่วมน้ำท่วม (สถานการณ์รวม)',ic:'🌀',d:'สถานการณ์ซับซ้อนหลายระบบพร้อมกัน — สำหรับทีมที่ผ่านการฝึกแล้ว',wx:{wind:90,rain:1,flood:.9},ev:[[0,'warning'],[40,'tree_road'],[50,'roof_ipd'],[62,'power_out'],[75,'flood_gate'],[86,'medgas_low'],[98,'flood_er'],[112,'water_contam'],[128,'recovery']]}
+};
+
+/* ===== 2. STATE ===== */
+let S=null,R=null,HAS3D=false,THREE=null,OrbitControls=null,GLTFLoader=null;
+const UI={screen:'loading',tab:'inc',selTeam:null,modal:false,cur:null,queue:[],selScn:null,lastUI:0,lastTab:0,lastSave:0,tk:-1,routes:false,labels:true,vf:'ALL',ptr:false,aar:null,aarPayload:null};
+function newState(scn,facil,parts){const res={},meters={};for(const k in RES)res[k]=RES[k][2];for(const k in METERS)meters[k]=k==='hr'?95:100;
+ return{sessionId:'KSK-'+Date.now(),scn,facil,parts,mode:Settings.mode,t:0,speed:1,prevSpeed:1,phase:0,evIdx:0,pend:[],inc:[],dec:[],log:[],meters,minM:{...meters},res,res0:{...res},recv:{},out:{},deliv:[],reqs:[],
+  teams:Object.fromEntries(TEAM_IDS.map((id,i)=>[id,{x:EOC[0]+(i-1.5)*2,z:EOC[1]+2,path:[],task:null,st:'idle',pts:0,wrong:0,done:0,wade:false}])),
+  eoc:false,eocT:null,prep:1,gen:null,stockouts:0,shortN:0,wrong:0,harm:0,harmFlag:false,ambFail:0,hist:[],lastH:-1,closed:[],
+  wx:{wind:0,rain:0,flood:0,k:0,level:'ปกติ/ติดตาม'},amb:{x:AMB_OUT[0],z:AMB_OUT[1],path:[],st:'out',next:8,blocked:false},ended:false,startedAt:new Date().toISOString()};}
+const findInc=u=>S&&S.inc.find(i=>i.uid===u);
+const phaseAt=t=>t<PH_B[1]?0:t<PH_B[2]?1:2;
+const incLoc=i=>{const d=INC[i.key];if(d.pos)return d.pos;if(d.b==='EOC')return EOC;return BLD[d.b].door;};
+const locName=i=>{const d=INC[i.key];return d.b==='ROAD'?'ถนนภายในโรงพยาบาล':d.b==='EOC'?'ศูนย์บัญชาการ (EOC)':BLD[d.b].name;};
+function readiness(){let s=0;for(const k in MW)s+=S.meters[k]*MW[k];return s;}
+function weatherAt(t){const w=SCN[S.scn].wx;const k=t<40?.15+.35*t/40:t<125?Math.min(1,.5+.5*(t-40)/25):Math.max(.08,1-(t-125)/40);
+ const fl=w.flood*clamp((t-42)/45,0,1)*(t>135?clamp(1-(t-135)/45,.15,1):1),wind=Math.round(w.wind*k),rain=+(w.rain*k).toFixed(2);
+ return{wind,rain,flood:+fl.toFixed(2),k,level:wind>=70||fl>.5?'เตือนภัยระดับสูง':wind>=40||rain>.5?'เฝ้าระวัง':'ปกติ/ติดตาม'};}
+function log(m,lv='info'){if(!S)return;S.log.push({t:+S.t.toFixed(1),m,lv});if(S.log.length>600)S.log.shift();$('#ticker').textContent=fmtT(S.t)+' · '+m;}
+function persist(){if(S&&!S.ended)try{localStorage.setItem(CONFIG.LS_SES,JSON.stringify(S));}catch(e){}}
+
+/* ===== PATHFINDING (Dijkstra บนโครงข่ายถนน หลบเส้นทางที่ถูกปิด) ===== */
+function route(a,b,closed=(S?S.closed:[])){
+ const near=p=>Object.keys(NODES).reduce((best,k)=>{const d=D2(NODES[k],p);return d<best[1]?[k,d]:best;},[null,1e9])[0];
+ const s=near(a),t=near(b),dist={},prev={},Q=new Set(Object.keys(NODES));for(const k of Q)dist[k]=Infinity;dist[s]=0;
+ while(Q.size){let u=null;for(const k of Q)if(u===null||dist[k]<dist[u])u=k;if(dist[u]===Infinity)break;Q.delete(u);if(u===t)break;
+  for(const [x,y] of EDGES){if(closed.includes(ekey(x,y)))continue;const v=x===u?y:y===u?x:null;if(!v||!Q.has(v))continue;const nd=dist[u]+D2(NODES[u],NODES[v]);if(nd<dist[v]){dist[v]=nd;prev[v]=u;}}}
+ if(dist[t]===Infinity)return{pts:[b],blocked:true};
+ const path=[];for(let k=t;k!==undefined;k=prev[k]){path.unshift(NODES[k]);if(k===s)break;}
+ return{pts:[...path,b],blocked:false};}
+
+/* ===== SFX (WebAudio สังเคราะห์ ไม่ต้องโหลดไฟล์เสียง) ===== */
+const SFX={ctx:null,rg:null,
+ init(){if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume();return;}try{const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();const s=this.ctx.createBufferSource();s.buffer=this.noise(2);s.loop=true;
+  const f=this.ctx.createBiquadFilter();f.type='highpass';f.frequency.value=900;this.rg=this.ctx.createGain();this.rg.gain.value=0;s.connect(f).connect(this.rg).connect(this.ctx.destination);s.start();}catch(e){this.ctx=null;}},
+ noise(sec){const b=this.ctx.createBuffer(1,this.ctx.sampleRate*sec,this.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;},
+ tone(f,dur,type='sine',vol=.12,w=0){if(!Settings.sound||!this.ctx)return;const t=this.ctx.currentTime+w,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(this.ctx.destination);o.start(t);o.stop(t+dur+.05);},
+ alarm(s){for(let i=0;i<(s>=3?4:2);i++){this.tone(880,.18,'square',.05,i*.36);this.tone(660,.18,'square',.05,i*.36+.18);}},
+ ok(){this.tone(660,.12);this.tone(990,.2,'sine',.12,.12);},bad(){this.tone(200,.35,'sawtooth',.07);},
+ thunder(){if(!Settings.sound||!this.ctx)return;const s=this.ctx.createBufferSource();s.buffer=this.noise(2.5);const f=this.ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=170;const g=this.ctx.createGain(),t=this.ctx.currentTime;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.8,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+2.4);s.connect(f).connect(g).connect(this.ctx.destination);s.start();},
+ rain(v){if(this.rg)this.rg.gain.value=Settings.sound?v*.08:0;}};
+
+/* ===== 8. GOOGLE APPS SCRIPT API ===== */
+const API={status:'unknown',
+ set(s){this.status=s;for(const id of ['#apiStart','#chipApi']){const el=$(id);if(!el)continue;el.className='chip '+(s==='ok'?'ok':s==='bad'?'bad':'warn');el.textContent=s==='ok'?'API เชื่อมต่อแล้ว':s==='bad'?'API ไม่ตอบสนอง':'กำลังตรวจสอบ';}},
+ jsonp(params,timeout=15000){return new Promise((res,rej)=>{const cb='kskcb_'+uid(),s=document.createElement('script');const done=()=>{clearTimeout(tm);delete window[cb];s.remove();};
+  const tm=setTimeout(()=>{done();rej(new Error('timeout'));},timeout);window[cb]=d=>{done();res(d);};s.onerror=()=>{done();rej(new Error('network'));};
+  s.src=CONFIG.API_URL+'?'+new URLSearchParams({...params,callback:cb,_:Date.now()});document.head.appendChild(s);});},
+ async health(){try{const d=await this.jsonp({action:'health'});this.set(d&&d.ok?'ok':'bad');return d;}catch(e){this.set('bad');return null;}},
+ recent(limit=30){return this.jsonp({action:'recent',limit});},
+ async verify(saveId){const d=await this.jsonp({action:'verify',saveId});return!!(d&&d.ok&&d.found);},
+ async post(p){const body=JSON.stringify(p);
+  try{const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});const d=await r.json();if(d&&d.ok)return{ok:true,dup:!!d.duplicate};if(d&&d.error)return{ok:false,error:d.error};}catch(e){/* อ่านผลไม่ได้ → ยืนยันด้วย verify */}
+  try{await fetch(CONFIG.API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});}catch(e){return{ok:false,error:'เชื่อมต่อเครือข่ายไม่ได้'};}
+  for(let i=0;i<3;i++){await sleep(1500*(i+1));try{if(await this.verify(p.saveId))return{ok:true};}catch(e){}}
+  return{ok:false,error:'ยังไม่ได้รับการยืนยันจากเซิร์ฟเวอร์'};}};
+const Queue={list(){try{return JSON.parse(localStorage.getItem(CONFIG.LS_Q)||'[]');}catch(e){return[];}},
+ put(l){localStorage.setItem(CONFIG.LS_Q,JSON.stringify(l.slice(-30)));this.info();},
+ add(p){this.put([...this.list().filter(x=>x.saveId!==p.saveId),p]);},remove(id){this.put(this.list().filter(x=>x.saveId!==id));},
+ info(){const n=this.list().length,el=$('#queueInfo');if(el)el.textContent=n?`(ค้างส่ง ${n} รายการ)`:'';}};
+function setSaveChip(st,msg){const txt=st==='saving'?'⏳ กำลังบันทึก...':st==='ok'?'✓ บันทึกแล้ว '+new Date().toLocaleTimeString('th-TH'):'✗ บันทึกไม่สำเร็จ (อยู่ในคิว)';
+ for(const id of ['#chipSave','#aarSync']){const el=$(id);if(!el)continue;el.className='chip '+(st==='ok'?'ok':st==='bad'?'bad':'warn');el.textContent=txt;el.title=msg||'';}}
+const Sync={busy:false,
+ async send(p){setSaveChip('saving');const r=await API.post(p);
+  if(r.ok){Queue.remove(p.saveId);setSaveChip('ok');API.set('ok');}else{Queue.add(p);setSaveChip('bad',r.error);toast('บันทึกลง Google Sheets ไม่สำเร็จ: '+r.error+' — เก็บไว้ในคิวและจะส่งใหม่','warn');}return r;},
+ async flush(){if(this.busy)return;this.busy=true;for(const p of Queue.list()){const r=await API.post(p);if(r.ok)Queue.remove(p.saveId);else break;}this.busy=false;Queue.info();}};
+function buildPayload(stage,a=null){const sc=Score.compute();
+ return{saveId:`${S.sessionId}-${stage}-P${S.phase+1}-T${Math.floor(S.t)}`,version:CONFIG.VERSION,stage,sessionId:S.sessionId,savedAt:new Date().toISOString(),
+  round:S.phase+1,roundName:PHASES[S.phase],scenario:SCN[S.scn].n,facilitator:S.facil,participants:S.parts,
+  teams:TEAM_IDS.map(id=>{const tm=S.teams[id],ti=tm.task&&findInc(tm.task);return{id,name:TEAMS[id].name,score:sc.teams[id],points:tm.pts,status:tm.st,task:ti?INC[ti.key].t:'',done:tm.done,wrongDispatch:tm.wrong};}),
+  meters:{...Object.fromEntries(Object.entries(S.meters).map(([k,v])=>[k,Math.round(v)])),readiness:Math.round(readiness())},
+  incidents:S.inc.map(i=>({round:i.ph+1,title:INC[i.key].t,state:i.st,grade:i.q==null?'-':QL[i.q],plays:i.teams.map(id=>TEAMS[id].short),
+   log:[`เกิด ${fmtT(i.t0)}`,i.tDec!=null?`ตัดสินใจ ${fmtT(i.tDec)}`:'',i.tRes!=null?`ควบคุมได้ ${fmtT(i.tRes)}`:''].filter(Boolean)})),
+  decisions:S.dec.map(d=>({t:fmtT(d.t),title:d.title,grade:QL[d.q],resp:d.resp,text:d.text})),
+  score:{...sc.dims,overall:sc.overall,grade:sc.grade},resources:{start:S.res0,end:S.res,received:S.recv,requests:S.reqs},
+  aar:a,report:a?AAR.text(a):`${PHASES[S.phase]} · ${fmtT(S.t)} · ความพร้อม ${Math.round(readiness())}% · คะแนน ${sc.overall}`,vuln:VulnStore.summary()};}
+function saveSheets(stage){if(S)return Sync.send(buildPayload(stage));}
+
+/* ===== 6. VULN STORE (Before/After แยกจากผลการซ้อม) ===== */
+const VulnStore={load(){try{return JSON.parse(localStorage.getItem(CONFIG.LS_AFTER)||'{}');}catch(e){return{};}},save(o){localStorage.setItem(CONFIG.LS_AFTER,JSON.stringify(o));},
+ summary(){const A=this.load(),out={};for(const d in VULN_DOM){const L=VULN.filter(v=>v.dom===d),as=L.filter(v=>A[v.id]&&A[v.id].a);
+  out[d]={n:L.length,beforeAvg:+avg(L.map(v=>v.before)).toFixed(2),assessed:as.length,afterAvg:as.length?+avg(as.map(v=>+A[v.id].a)).toFixed(2):null};}return out;}};
+
+/* ===== 4. GAME LOGIC + 5. COMMAND & TEAM ===== */
+const Game={
+ tick(dm){S.t+=dm;
+  const ph=phaseAt(S.t);if(ph!==S.phase){const p=S.phase;S.phase=ph;log('🔄 เข้าสู่'+PHASES[ph],'phase');toast(PHASES[ph],'warn');saveSheets('PHASE'+(p+1)+'_END');}
+  const ev=SCN[S.scn].ev;while(S.evIdx<ev.length&&ev[S.evIdx][0]<=S.t)this.spawn(ev[S.evIdx++][1]);
+  S.pend=S.pend.filter(p=>{if(p.t<=S.t){this.spawn(p.key,true);return false;}return true;});
+  S.wx=weatherAt(S.t);
+  const cl=S.wx.flood>.3?[...FLOOD_EDGES]:[];S.inc.forEach(i=>{if(i.st!=='resolved'&&INC[i.key].close)cl.push(INC[i.key].close);});S.closed=cl;
+  const dr={},add=(k,v)=>dr[k]=(dr[k]||0)+v;
+  for(const i of S.inc){if(i.st==='resolved')continue;const d=INC[i.key],wk=this.allArrived(i);
+   const m=(i.q==null?1.25:DQ[i.q])*S.prep*(i.esc?1.5:1)*(wk?.6:1);for(const k in d.dr)add(k,d.dr[k]*m);
+   if(d.cons)for(const k in d.cons)S.res[k]=Math.max(0,S.res[k]-d.cons[k]*dm);
+   if(!i.esc&&S.t-i.t0>45){i.esc=true;i.sev=Math.min(4,i.sev+1);log('🔺 เหตุการณ์ลุกลาม (ควบคุมไม่ได้ใน 45 นาที): '+d.t,'alert');toast('🔺 ลุกลาม: '+d.t,'alert');SFX.alarm(3);if(d.chain)this.chain(d.chain,5);}
+   if(i.q!=null&&wk){if(!i.started){i.started=true;this.consume(i);log('🔧 เริ่มปฏิบัติการ: '+d.t);}
+    let rate=1/(d.w*WQ[i.q])*(i.short?1/1.6:1);if(S.meters.comms<35)rate*=.85;if(S.eoc&&this.cmdAtEOC())rate*=1.15;
+    rate*=1+i.teams.filter(id=>!d.req.includes(id)&&S.teams[id].task===i.uid&&S.teams[id].st==='work').length*.2;
+    i.prog=Math.min(1,i.prog+rate*dm);if(i.prog>=1)this.resolve(i);}}
+  if(S.meters.power<35&&!S.gen){add('it',.15);add('medgas',.05);add('patient',.05);}
+  if(S.meters.water<30){add('patient',.05);add('hr',.03);}
+  if(S.gen){S.res.fuel=Math.max(0,S.res.fuel-3*dm);if(S.res.fuel<=0)add('power',1);if(S.t>=S.gen.until){S.gen=null;log('⚡ กฟภ. จ่ายไฟคืนแล้ว — หยุดเครื่องกำเนิดไฟฟ้า','ok');}}
+  for(const k in S.meters){if(dr[k])S.meters[k]-=dr[k]*dm;else S.meters[k]+=(k==='patient'?.2:.3)*dm;
+   S.meters[k]=clamp(S.meters[k],0,k==='power'&&S.gen?70:100);S.minM[k]=Math.min(S.minM[k],S.meters[k]);}
+  for(const k in S.res){if(S.res[k]<=0&&!S.out[k]){S.out[k]=true;S.stockouts++;log(`⛔ ${RES[k][0]} หมด!`,'alert');toast(`⛔ ${RES[k][0]} หมด — ขอสนับสนุนทรัพยากร`,'alert');}}
+  if(S.meters.patient<20&&!S.harmFlag){S.harmFlag=true;S.harm++;log('🩸 ผู้ป่วยได้รับผลกระทบรุนแรง (Adverse event)','alert');SFX.alarm(3);}if(S.meters.patient>35)S.harmFlag=false;
+  if(Math.floor(S.t)>S.lastH){S.lastH=Math.floor(S.t);S.hist.push({t:S.lastH,r:+readiness().toFixed(1)});}
+  S.deliv=S.deliv.filter(x=>{if(x.at<=S.t){S.res[x.k]+=x.amt;S.recv[x.k]=(S.recv[x.k]||0)+x.amt;S.out[x.k]=false;log(`📦 ได้รับ ${RES[x.k][0]} +${x.amt} ${RES[x.k][1]} (${x.src})`,'ok');return false;}return true;});
+  this.moveTeams(dm);this.ambulance(dm);
+  if(S.t>=CONFIG.END)this.end();},
+ moveAlong(o,dist){while(dist>0&&o.path.length){const [tx,tz]=o.path[0],dx=tx-o.x,dz=tz-o.z,L=Math.hypot(dx,dz);if(L<=dist){o.x=tx;o.z=tz;o.path.shift();dist-=L;}else{o.x+=dx/L*dist;o.z+=dz/L*dist;dist=0;}}return!o.path.length;},
+ moveTeams(dm){for(const id of TEAM_IDS){const tm=S.teams[id];if(tm.st!=='move')continue;if(tm.wade)S.meters.hr-=.03*dm;
+  if(this.moveAlong(tm,CONFIG.TEAM_SPEED*dm*(tm.wade?.45:1))){tm.wade=false;tm.st=tm.task?'work':'idle';const i=tm.task&&findInc(tm.task);if(i){i.arr[id]=S.t;log(`${TEAMS[id].icon} ${TEAMS[id].short} ถึงพื้นที่: ${INC[i.key].t}`);}}}},
+ ambulance(dm){const a=S.amb;
+  if(a.st==='out'&&S.t>=a.next){const r=route(NODES.G,BLD.OPD_ER.door);
+   if(r.blocked){if(!a.blocked){a.blocked=true;S.ambFail++;log('🚑 รถพยาบาลเข้า ER ไม่ได้ — เส้นทางถูกตัดขาด','alert');toast('🚑 รถพยาบาลเข้า ER ไม่ได้','alert');}a.next=S.t+6;}
+   else{a.blocked=false;a.path=[NODES.G,...r.pts];a.st='in';}}
+  else if(a.st==='in'||a.st==='back'){if(this.moveAlong(a,CONFIG.AMB_SPEED*dm)){if(a.st==='in'){a.st='at';a.next=S.t+4;}else{a.st='out';a.next=S.t+18;}}}
+  else if(a.st==='at'&&S.t>=a.next){a.path=[...route(BLD.OPD_ER.door,NODES.G).pts,AMB_OUT];a.st='back';}},
+ spawn(key,ch){const d=INC[key];if(!d||S.inc.some(i=>i.key===key&&i.st!=='resolved'))return;
+  const i={uid:'I'+uid(),key,t0:S.t,ph:S.phase,sev:d.sev,st:'new',q:null,opt:null,prog:0,teams:[],arr:{},started:false,esc:false,order:shuffle(d.o.length),ch:!!ch};
+  S.inc.push(i);log('🚨 '+d.t+(ch?' (เหตุต่อเนื่อง)':''),'alert');toast('🚨 '+d.t,'alert');SFX.alarm(i.sev);
+  if(S.mode==='training'){UI.queue.push(i.uid);if(!UI.modal)nextQueued();}},
+ chain(key,delay){if(S.inc.some(i=>i.key===key&&i.st!=='resolved')||S.pend.some(p=>p.key===key)||SCN[S.scn].ev.slice(S.evIdx).some(e=>e[1]===key))return;
+  S.pend.push({t:S.t+delay,key});log('⚠️ เสี่ยงเกิดเหตุต่อเนื่อง: '+INC[key].t,'warn');},
+ decide(u,idx){const i=findInc(u);if(!i||i.q!=null)return;const d=INC[i.key],o=d.o[idx];i.q=o[1];i.opt=idx;i.tDec=S.t;if(i.st==='new')i.st='active';
+  S.dec.push({uid:u,key:i.key,t:+S.t.toFixed(1),ph:S.phase,q:o[1],text:o[0],why:o[2],resp:+(S.t-i.t0).toFixed(1),title:d.t,team:d.req[0]});
+  for(const k in d.dr)S.meters[k]=clamp(S.meters[k]+[-6,-2,2,5][o[1]],0,100);
+  if(i.key==='warning'){S.prep=[1.3,1.15,1,.8][o[1]];if(o[1]>=2){const f=o[1]===3?400:200,w=o[1]===3?40:15;S.res.fuel+=f;S.res.water+=w;S.recv.fuel=(S.recv.fuel||0)+f;S.recv.water=(S.recv.water||0)+w;log('⛽ เติมน้ำมัน/น้ำสำรองตาม Checklist ก่อนพายุ','ok');}if(o[1]===3)this.openEOC();}
+  if(d.chain&&o[1]<=1)this.chain(d.chain,18);
+  log(`⚖️ ตัดสินใจ [${QL[o[1]]}] ${d.t}`,o[1]>=2?'ok':'warn');o[1]>=2?SFX.ok():SFX.bad();},
+ dispatch(id,u){const i=findInc(u),tm=S.teams[id];if(!i||i.st==='resolved'||S.ended)return;const d=INC[i.key];
+  if(tm.task===u)return toast(`${TEAMS[id].short} กำลังปฏิบัติภารกิจนี้อยู่แล้ว`,'warn');
+  if(tm.task){const old=findInc(tm.task);if(old)log(`↪️ ${TEAMS[id].short} ถูกย้ายจาก "${INC[old.key].t}"`,'warn');}
+  const tgt=this.teamTarget(i,id),r=route([tm.x,tm.z],tgt);tm.path=r.pts;tm.wade=r.blocked;tm.task=u;tm.st='move';
+  if(!i.teams.includes(id))i.teams.push(id);
+  if(!d.req.includes(id)){S.wrong++;tm.wrong++;tm.pts-=3;toast(`${TEAMS[id].short} ไม่ใช่ทีมหลักของเหตุการณ์นี้ (ช่วยเสริมได้ แต่กระทบคะแนนการประสานงาน)`,'warn');}
+  if(r.blocked)toast(`${TEAMS[id].short}: เส้นทางถูกปิด ต้องลุยน้ำ/ฝ่าสิ่งกีดขวาง (ช้าลง)`,'warn');
+  if(id==='CMD'&&D2(tgt,EOC)>6)log('⚠️ ทีมบัญชาการออกจาก EOC — ประสิทธิภาพการประสานงานลดลง','warn');
+  log(`🚀 ส่ง ${TEAMS[id].short} → ${d.t}`);},
+ teamTarget(i,id){const [x,z]=incLoc(i),d=INC[i.key],k=TEAM_IDS.indexOf(id),b=BLD[d.b];
+  if(b){const dx=x-b.x,dz=z-b.z,L=Math.hypot(dx,dz)||1;return[x+dx/L*(1.5+k*1.7),z+dz/L*(1.5+k*1.7)];}return[x+(k-1.5)*2.2,z+2];},
+ recall(id){const tm=S.teams[id];tm.task=null;const tgt=[EOC[0]+(TEAM_IDS.indexOf(id)-1.5)*2,EOC[1]+2],r=route([tm.x,tm.z],tgt);tm.path=r.pts;tm.wade=r.blocked;tm.st='move';log(`↩️ ${TEAMS[id].short} กลับ EOC`);},
+ allArrived(i){return INC[i.key].req.every(id=>S.teams[id].task===i.uid&&S.teams[id].st==='work');},
+ cmdAtEOC(){const c=S.teams.CMD;return c.st!=='move'&&D2([c.x,c.z],EOC)<6;},
+ openEOC(){if(S.eoc)return;S.eoc=true;S.eocT=S.t;S.meters.comms=Math.min(100,S.meters.comms+3);log('🏛️ เปิดศูนย์ปฏิบัติการฉุกเฉิน (EOC)','ok');toast('🏛️ เปิดศูนย์ EOC แล้ว','ok');},
+ consume(i){const r=INC[i.key].r||{};i.taken={};let short=false;
+  for(const k in r){const need=Math.round(r[k]*(i.q===3?.9:i.q===0?1.3:1)),got=Math.min(need,S.res[k]);S.res[k]-=got;i.taken[k]=got;if(got<need)short=true;}
+  if(short){i.short=true;S.shortN++;log(`⚠️ ทรัพยากรไม่พอสำหรับ "${INC[i.key].t}" — ปฏิบัติงานช้าลง`,'warn');toast('ทรัพยากรไม่พอ งานจะช้าลง','warn');}},
+ resolve(i){const d=INC[i.key];i.st='resolved';i.tRes=S.t;
+  for(const k in d.dr)S.meters[k]=Math.min(100,S.meters[k]+4+i.q*3);
+  if(i.taken)REUSABLE.forEach(k=>{if(i.taken[k])S.res[k]+=i.taken[k];});
+  TEAM_IDS.forEach(id=>{const tm=S.teams[id];if(tm.task===i.uid){tm.task=null;tm.st='idle';if(d.req.includes(id)){tm.pts+=10+i.q*3;tm.done++;}else tm.pts+=2;}});
+  if(i.key==='power_out')S.gen={until:S.t+70};
+  log(`✅ ควบคุมสถานการณ์ได้: ${d.t} (${Math.round(S.t-i.t0)} นาที)`,'ok');toast('✅ ควบคุมได้: '+d.t,'ok');SFX.ok();},
+ request(k){const q=REQUESTS.find(x=>x.k===k);if(!q)return;if(S.deliv.some(x=>x.k===k))return toast('มีคำขอรายการนี้อยู่ระหว่างจัดส่ง','warn');
+  S.deliv.push({k,amt:q.amt,at:S.t+q.eta,src:q.src});S.reqs.push({k,amt:q.amt,t:+S.t.toFixed(1)});S.teams.ADM.pts+=2;
+  log(`📞 ขอสนับสนุน ${RES[k][0]} ${q.amt} ${RES[k][1]} จาก ${q.src} (ถึงใน ~${q.eta} นาที)`);toast('ส่งคำขอสนับสนุนแล้ว','ok');},
+ end(){if(S.ended)return;S.ended=true;UI.queue=[];if(UI.modal)closeModal(true);const a=AAR.build();UI.aar=a;UI.aarPayload=buildPayload('FINAL',a);
+  localStorage.removeItem(CONFIG.LS_SES);renderAAR(a);show('aar');Sync.send(UI.aarPayload);}
+};
+
+/* ===== 5b. SCORING ENGINE ===== */
+const DIMS={speed:'ความรวดเร็วในการตอบสนอง',accuracy:'ความถูกต้องในการตัดสินใจ',resource:'การจัดสรรทรัพยากร',coord:'การประสานงานระหว่างทีม',continuity:'ความต่อเนื่องในการให้บริการ',impact:'การลดผลกระทบต่อผู้ป่วยและบุคลากร',bcp:'การปฏิบัติตาม BCP'};
+const W_SC={speed:.15,accuracy:.2,resource:.1,coord:.15,continuity:.15,impact:.15,bcp:.1};
+const Score={compute(){
+ const pend=S.inc.filter(i=>i.q==null&&S.t-i.t0>10).map(i=>({q:0,resp:S.t-i.t0})),D=[...S.dec,...pend];
+ const ignored=S.inc.filter(i=>i.st!=='resolved'&&!i.teams.length&&S.t-i.t0>20).length;
+ const dims={speed:D.length?clamp(100-(avg(D.map(d=>d.resp))-2)*5,0,100):0,accuracy:D.length?avg(D.map(d=>d.q))/3*100:0,
+  resource:clamp(100-S.stockouts*15-S.shortN*8,0,100),coord:clamp(75+(S.eoc?(S.eocT<=40?25:10):-15)-S.wrong*6-ignored*8,0,100),
+  continuity:S.hist.length?avg(S.hist.map(h=>h.r)):readiness(),impact:clamp((S.minM.patient+S.minM.hr)/2-S.harm*10-S.ambFail*3,0,100),
+  bcp:S.inc.length?S.inc.filter(i=>i.st==='resolved').length/S.inc.length*50+(D.length?D.filter(d=>d.q>=2).length/D.length*50:0):0};
+ let o=0;for(const k in W_SC)o+=dims[k]*W_SC[k];for(const k in dims)dims[k]=Math.round(dims[k]);
+ const teams={};TEAM_IDS.forEach(id=>{const L=S.inc.filter(i=>INC[i.key].req.includes(id));
+  teams[id]=L.length?Math.round(clamp(avg(L.map(i=>(i.st==='resolved'?45:0)+(i.q!=null?i.q/3*30:0)+(i.arr[id]!=null?clamp(25-(i.arr[id]-i.t0),0,25):0)))-S.teams[id].wrong*3,0,100)):null;});
+ const overall=Math.round(o);return{dims,overall,grade:overall>=85?'A':overall>=70?'B':overall>=55?'C':'D',teams};}};
+
+/* ===== 7. AAR REPORTING ===== */
+const AAR={
+ build(){const sc=Score.compute(),inc=S.inc,D=S.dec;
+  const sum={scn:SCN[S.scn].n,sessionId:S.sessionId,start:new Date(S.startedAt).toLocaleString('th-TH'),dur:Math.round(S.t),total:inc.length,resolved:inc.filter(i=>i.st==='resolved').length,
+   rEnd:Math.round(readiness()),rMin:Math.round(Math.min(100,...S.hist.map(h=>h.r))),harm:S.harm,amb:S.ambFail,eoc:S.eoc?fmtT(S.eocT):'ไม่ได้เปิด',facil:S.facil||'-',parts:S.parts||'-',mode:S.mode==='training'?'ฝึกอบรม':'ซ้อมจริง'};
+  const timeline=S.log.filter(l=>l.lv!=='info'||/ถึงพื้นที่|ส่ง |เริ่มปฏิบัติ|ขอสนับสนุน/.test(l.m)).slice(-200).map(l=>({t:fmtT(l.t),m:l.m}));
+  const decisions=D.map(d=>({t:fmtT(d.t),title:d.title,team:TEAMS[d.team].short,grade:QL[d.q],q:d.q,resp:d.resp,text:d.text}));
+  const byTeam=TEAM_IDS.map(id=>({id,name:TEAMS[id].name,score:sc.teams[id],pts:S.teams[id].pts,done:S.teams[id].done,wrong:S.teams[id].wrong,dec:decisions.filter((d,k)=>D[k].team===id)}));
+  const resources=Object.keys(RES).map(k=>({name:RES[k][0],unit:RES[k][1],start:Math.round(S.res0[k]),recv:Math.round(S.recv[k]||0),end:Math.round(S.res[k]),used:Math.round(S.res0[k]+(S.recv[k]||0)-S.res[k])}));
+  const strengths=[];D.filter(d=>d.q===3).forEach(d=>strengths.push(`${d.title}: ตัดสินใจเหมาะสมที่สุด (${d.resp} นาทีหลังเกิดเหตุ)`));
+  if(S.eoc&&S.eocT<=40)strengths.push(`เปิด EOC ตั้งแต่ระยะเตรียมพร้อม (${fmtT(S.eocT)})`);
+  inc.filter(i=>i.st==='resolved'&&i.tRes-i.t0<=30).forEach(i=>strengths.push(`ควบคุม "${INC[i.key].t}" ได้ภายใน ${Math.round(i.tRes-i.t0)} นาที`));
+  const gaps=[];D.filter(d=>d.q<=1).forEach(d=>gaps.push(`${d.title}: ${QL[d.q]} — ${d.why}`));
+  inc.filter(i=>i.q==null).forEach(i=>gaps.push(`ไม่ได้ตัดสินใจ: ${INC[i.key].t}`));
+  inc.filter(i=>i.st!=='resolved').forEach(i=>gaps.push(`ยังควบคุมไม่ได้เมื่อจบสถานการณ์: ${INC[i.key].t}`));
+  inc.filter(i=>i.esc).forEach(i=>gaps.push(`เหตุการณ์ลุกลามเพราะควบคุมไม่ทันใน 45 นาที: ${INC[i.key].t}`));
+  if(S.stockouts)gaps.push(`ทรัพยากรหมด ${S.stockouts} ครั้ง`);if(S.wrong)gaps.push(`ส่งทีมไม่ตรงภารกิจ ${S.wrong} ครั้ง`);
+  if(S.harm)gaps.push(`ผู้ป่วยได้รับผลกระทบรุนแรง ${S.harm} ครั้ง`);if(S.ambFail)gaps.push(`รถพยาบาลเข้า ER ไม่ได้ ${S.ambFail} ครั้ง`);if(!S.eoc)gaps.push('ไม่ได้เปิดศูนย์ EOC');
+  const A=VulnStore.load(),ids=[...new Set(inc.filter(i=>i.q!=null).flatMap(i=>INC[i.key].ind))].filter(id=>VMAP[id]);
+  const indicators=ids.map(id=>{const v=VMAP[id],rel=inc.filter(i=>i.q!=null&&INC[i.key].ind.includes(id));return{id,text:v.text,before:v.before,after:A[id]&&A[id].a?+A[id].a:null,drillQ:+avg(rel.map(i=>i.q)).toFixed(1)};});
+  const improve=[];
+  inc.forEach(i=>{const d=INC[i.key];if(i.q==null||i.q<=1||i.st!=='resolved'||i.esc)improve.push({issue:d.t+(i.q==null?' (ไม่ได้ตัดสินใจ)':i.q<=1?` (ตัดสินใจ${QL[i.q]})`:i.st!=='resolved'?' (ควบคุมไม่ได้)':' (ลุกลาม)'),measure:d.bcp,ind:d.ind.join(', '),owner:OWNERS[d.req[0]],tf:i.q==null||i.q===0||i.st!=='resolved'?'ภายใน 30 วัน':'ภายใน 60 วัน'});});
+  indicators.filter(x=>x.before<=1&&!improve.some(m=>m.ind.split(', ').includes(x.id))).forEach(x=>improve.push({issue:`ตัวชี้วัดคะแนน Before ต่ำ (${x.id} = ${x.before})`,measure:x.text,ind:x.id,owner:DOM_OWNER[x.id.split('-')[0]],tf:'ภายใน 90 วัน'}));
+  if(!S.eoc)improve.push({issue:'ไม่ได้เปิดศูนย์ EOC',measure:'กำหนดเกณฑ์เปิด EOC เมื่อมีประกาศเตือนภัย และซ้อม Call tree ทุกไตรมาส',ind:'IN-8, HR-17',owner:OWNERS.CMD,tf:'ภายใน 30 วัน'});
+  if(!improve.length)improve.push({issue:'ผลการซ้อมอยู่ในเกณฑ์ดี',measure:'ซ้อมซ้ำทุก 6 เดือนด้วยสถานการณ์ที่ยากขึ้น และประเมินคะแนน After จากหลักฐานจริง',ind:'-',owner:OWNERS.CMD,tf:'ภายใน 6 เดือน'});
+  return{sum,score:sc,timeline,decisions,byTeam,resources,strengths,gaps,indicators,improve};},
+ text(a){return `AAR ${a.sum.scn} | คะแนน ${a.score.overall} (${a.score.grade}) | ความพร้อมเมื่อจบ ${a.sum.rEnd}% ต่ำสุด ${a.sum.rMin}% | ควบคุมได้ ${a.sum.resolved}/${a.sum.total} | จุดแข็ง: ${a.strengths.slice(0,3).join('; ')||'-'} | ช่องว่าง: ${a.gaps.slice(0,4).join('; ')||'-'} | แผนปรับปรุง ${a.improve.length} รายการ`;}};
+
+function renderAAR(a){const s=a.sum,sc=a.score,li=L=>L.length?'<ul>'+L.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<div class="small">-</div>';
+ const tbl=(h,rows)=>`<table class="t"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>'<tr>'+r.map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('')}</table>`;
+ $('#aarBox').innerHTML=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><h1 class="title sm" style="text-align:left">After Action Review (AAR)</h1><div class="small">${esc(s.scn)} · ${esc(s.sessionId)} · เริ่ม ${esc(s.start)} · โหมด${esc(s.mode)}</div></div>
+ <div class="acts noprint"><span id="aarSync" class="chip warn">กำลังบันทึก...</span><button class="btn sm" data-act="aarPDF">⬇ PDF</button><button class="btn sm" data-act="aarXLS">⬇ Excel</button><button class="btn sm" data-act="aarCSV">⬇ CSV</button><button class="btn sm orange" data-act="aarSave">💾 ส่ง Sheets อีกครั้ง</button><button class="btn sm red" data-act="toStart">🏠 หน้าแรก</button></div></div>
+ <div class="kpis" style="margin-top:12px">${[['คะแนนรวม',sc.overall+' ('+sc.grade+')'],['ความพร้อมเมื่อจบ',s.rEnd+'%'],['ความพร้อมต่ำสุด',s.rMin+'%'],['ควบคุมเหตุการณ์ได้',s.resolved+'/'+s.total],['ผลกระทบรุนแรงต่อผู้ป่วย',s.harm],['เปิด EOC',s.eoc]].map(([l,v])=>`<div class="kpi"><b>${esc(v)}</b><span class="small">${l}</span></div>`).join('')}</div>
+ <h2>1. สรุปเหตุการณ์</h2><p style="line-height:1.7">สถานการณ์ <b>${esc(s.scn)}</b> ระยะเวลา ${s.dur} นาที (เวลาในเกม) ผู้ควบคุม ${esc(s.facil)} ผู้เข้าร่วม ${esc(s.parts)} เกิดเหตุการณ์ ${s.total} เหตุการณ์ ควบคุมได้ ${s.resolved} เหตุการณ์ รถพยาบาลเข้า ER ไม่ได้ ${s.amb} ครั้ง</p>
+ ${tbl(['ด้านการประเมิน','น้ำหนัก','คะแนน'],Object.keys(DIMS).map(k=>[DIMS[k],W_SC[k]*100+'%',sc.dims[k]]))}
+ <h2>2. ลำดับเหตุการณ์ (Timeline)</h2><div style="max-height:320px;overflow:auto">${tbl(['เวลา','เหตุการณ์/การปฏิบัติ'],a.timeline.map(x=>[x.t,x.m]))}</div>
+ <h2>3. การตัดสินใจของแต่ละทีม</h2>${a.byTeam.map(t=>`<h3 style="margin:10px 0 4px">${TEAMS[t.id].icon} ${esc(t.name)} — คะแนน ${t.score??'-'} · ภารกิจสำเร็จ ${t.done} · ส่งผิดภารกิจ ${t.wrong}</h3>${t.dec.length?tbl(['เวลา','เหตุการณ์','ผลประเมิน','ตอบสนอง (นาที)','ทางเลือก'],t.dec.map(d=>[d.t,d.title,d.grade,d.resp,d.text])):'<div class="small">ไม่มีการตัดสินใจที่ทีมนี้เป็นทีมหลัก</div>'}`).join('')}
+ <h2>4. ทรัพยากรที่ใช้ไป</h2>${tbl(['ทรัพยากร','หน่วย','เริ่มต้น','ได้รับเพิ่ม','คงเหลือ','ใช้ไป'],a.resources.map(r=>[r.name,r.unit,r.start,r.recv,r.end,r.used]))}
+ <h2>5. จุดแข็งในการปฏิบัติงาน</h2>${li(a.strengths)}
+ <h2>6. ช่องว่างและข้อบกพร่อง</h2>${li(a.gaps)}
+ <h2>7. ตัวชี้วัดความเปราะบางที่ได้รับการฝึก (${a.indicators.length} จาก 117 ข้อ)</h2>${tbl(['รหัส','ตัวชี้วัด','Before','After (หลักฐานจริง)','คุณภาพการตัดสินใจในการซ้อม (0–3)'],a.indicators.map(x=>[x.id,x.text,x.before,x.after??'ยังไม่ประเมิน',x.drillQ]))}
+ <h2>8–10. มาตรการที่ต้องปรับปรุง · ผู้รับผิดชอบ · กรอบเวลา</h2>${tbl(['ประเด็น','มาตรการ BCP','ตัวชี้วัด','ผู้รับผิดชอบ','กรอบเวลา'],a.improve.map(m=>[m.issue,m.measure,m.ind,m.owner,m.tf]))}
+ <p class="small" style="margin-top:14px">หมายเหตุ: ผลการซ้อมใช้ประเมินการตอบสนองของทีม ไม่ใช่หลักฐานว่าความเปราะบางลดลงจริง คะแนน After ต้องประเมินจากหลักฐานจริงแยกต่างหาก</p>`;}
+function aarRows(a){return{
+ 'สรุป':[['รายการ','ค่า'],...Object.entries({'สถานการณ์':a.sum.scn,'Session ID':a.sum.sessionId,'เริ่ม':a.sum.start,'ระยะเวลา (นาทีในเกม)':a.sum.dur,'โหมด':a.sum.mode,'ผู้ควบคุม':a.sum.facil,'ผู้เข้าร่วม':a.sum.parts,'คะแนนรวม':a.score.overall,'เกรด':a.score.grade,'ความพร้อมเมื่อจบ (%)':a.sum.rEnd,'ความพร้อมต่ำสุด (%)':a.sum.rMin,'เหตุการณ์ทั้งหมด':a.sum.total,'ควบคุมได้':a.sum.resolved,'เปิด EOC':a.sum.eoc}),...Object.keys(DIMS).map(k=>[DIMS[k],a.score.dims[k]]),...TEAM_IDS.map(id=>['คะแนน '+TEAMS[id].name,a.score.teams[id]??'-'])],
+ 'Timeline':[['เวลา','เหตุการณ์'],...a.timeline.map(x=>[x.t,x.m])],
+ 'การตัดสินใจ':[['เวลา','เหตุการณ์','ทีมหลัก','ผลประเมิน','เวลาตอบสนอง (นาที)','ทางเลือก'],...a.decisions.map(d=>[d.t,d.title,d.team,d.grade,d.resp,d.text])],
+ 'ทรัพยากร':[['ทรัพยากร','หน่วย','เริ่มต้น','ได้รับเพิ่ม','คงเหลือ','ใช้ไป'],...a.resources.map(r=>[r.name,r.unit,r.start,r.recv,r.end,r.used])],
+ 'จุดแข็ง-ช่องว่าง':[['ประเภท','รายละเอียด'],...a.strengths.map(s=>['จุดแข็ง',s]),...a.gaps.map(g=>['ช่องว่าง',g])],
+ 'ตัวชี้วัด':[['รหัส','ตัวชี้วัด','Before','After','คุณภาพการตัดสินใจ (0-3)'],...a.indicators.map(x=>[x.id,x.text,x.before,x.after??'',x.drillQ])],
+ 'แผนปรับปรุง':[['ประเด็น','มาตรการ','ตัวชี้วัด','ผู้รับผิดชอบ','กรอบเวลา'],...a.improve.map(m=>[m.issue,m.measure,m.ind,m.owner,m.tf])]};}
+function toXLS(a){const x=s=>String(s??'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+ return '<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="h"><Font ss:Bold="1"/></Style></Styles>'+
+  Object.entries(aarRows(a)).map(([n,rows])=>`<Worksheet ss:Name="${x(n.slice(0,31))}"><Table>`+rows.map((r,ri)=>'<Row>'+r.map(c=>`<Cell${ri===0?' ss:StyleID="h"':''}><Data ss:Type="${typeof c==='number'?'Number':'String'}">${x(c)}</Data></Cell>`).join('')+'</Row>').join('')+'</Table></Worksheet>').join('')+'</Workbook>';}
+function toCSV(rowsBySheet){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return '\ufeff'+Object.entries(rowsBySheet).map(([n,rows])=>`# ${n}\n`+rows.map(r=>r.map(q).join(',')).join('\n')).join('\n\n');}
+
+/* ===== 1. 3D ENGINE (Three.js) ===== */
+async function load3D(){try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))return false;
+ THREE=await import('three');({OrbitControls}=await import('three/addons/controls/OrbitControls.js'));try{({GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js'));}catch(e){GLTFLoader=null;}return true;}catch(e){console.warn('3D unavailable',e);return false;}}
+function make3D(host){
+ const Q=()=>QUALITY[Settings.quality],W=()=>host.clientWidth||innerWidth,H=()=>host.clientHeight||innerHeight;
+ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,Q().pr));renderer.setSize(W(),H());renderer.shadowMap.enabled=Q().sh;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ host.appendChild(renderer.domElement);
+ const scene=new THREE.Scene(),C1=new THREE.Color(0x9cc8ee),C2=new THREE.Color(0x262e38);scene.background=C1.clone();scene.fog=new THREE.Fog(0x9cc8ee,140,360);
+ const camera=new THREE.PerspectiveCamera(50,W()/H(),.1,1200);camera.position.set(75,85,105);
+ const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,-5);controls.enableDamping=true;controls.maxPolarAngle=1.48;controls.minDistance=6;controls.maxDistance=280;
+ const hemi=new THREE.HemisphereLight(0xe4f1ff,0x3c5a2c,1.3);scene.add(hemi);
+ const sun=new THREE.DirectionalLight(0xfff1dc,2.6);sun.position.set(70,120,45);sun.castShadow=true;
+ Object.assign(sun.shadow.camera,{left:-95,right:95,top:95,bottom:-95,far:320});sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(Q().map,Q().map);sun.shadow.bias=-.0004;scene.add(sun);
+ const MC={},mat=(c,o={})=>{const k=c+JSON.stringify(o);return MC[k]||(MC[k]=new THREE.MeshStandardMaterial({color:c,roughness:.85,...o}));};
+ const box=(w,h,d,m,x=0,y=0,z=0,sh=true)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.castShadow=sh;me.receiveShadow=true;return me;};
+ const gable=(w,d,rh,m)=>{const s=new THREE.Shape();s.moveTo(-d/2-.6,0);s.lineTo(d/2+.6,0);s.lineTo(0,rh);s.lineTo(-d/2-.6,0);const ge=new THREE.ExtrudeGeometry(s,{depth:w+.8,bevelEnabled:false});ge.translate(0,0,-(w+.8)/2);const me=new THREE.Mesh(ge,m);me.rotation.y=Math.PI/2;me.castShadow=true;return me;};
+ // พื้น ถนน รั้ว ลานจอด
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x4c7f37));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ const lawn=new THREE.Mesh(new THREE.PlaneGeometry(96,128),mat(0x72b04c));lawn.rotation.x=-Math.PI/2;lawn.position.set(-1,.01,-1);lawn.receiveShadow=true;scene.add(lawn);
+ const fm=mat(0xd9dde2);[[-1,-65,96,.3],[-35,63,28,.3],[17,63,60,.3],[-49,-1,.3,128],[47,-1,.3,128]].forEach(([x,z,w,d])=>scene.add(box(w,1.4,d,fm,x,.7,z,false)));
+ const roadM=mat(0x5b5f66,{roughness:.95});let ri=0;
+ const road=(a,b,w=6)=>{const L=D2(a,b),m=box(L+w,.06,w,roadM,(a[0]+b[0])/2,.03+(ri++)*.0015,(a[1]+b[1])/2,false);m.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);scene.add(m);};
+ EDGES.forEach(([a,b])=>road(NODES[a],NODES[b]));road(NODES.G,AMB_OUT);road([-220,72],[220,72],9);
+ scene.add(box(20,.08,12,mat(0x6a6f76),-1,.05,44,false));for(let k=0;k<8;k++)scene.add(box(.15,.09,4.5,mat(0xf2f2f2),-9.5+k*2.4,.06,41.5,false));
+ scene.add(box(16,.06,10,mat(0x9c9a8a),ASSEMBLY[0],.04,ASSEMBLY[1],false));
+ const sign=box(.15,2.4,.15,mat(0xcccccc),ASSEMBLY[0]+7,1.2,ASSEMBLY[1]-4);scene.add(sign,box(2.2,1,.1,mat(0x19c37d,{emissive:0x19c37d,emissiveIntensity:.5}),ASSEMBLY[0]+7,2.6,ASSEMBLY[1]-4,false));
+ scene.add(box(.15,5,.15,mat(0xcccccc),EOC[0]+3,2.5,EOC[1]+1),box(1.6,1,.05,mat(0xffd60a,{emissive:0xffd60a,emissiveIntensity:.4}),EOC[0]+3.8,4.4,EOC[1]+1,false));
+ // อาคาร
+ const bMeshes=[],winM=new THREE.MeshStandardMaterial({color:0x2b4660,emissive:0xffe9b0,emissiveIntensity:.1,roughness:.25,metalness:.4});
+ for(const b of BUILDINGS){const g=new THREE.Group();g.position.set(b.x,0,b.z);
+  if(b.type==='tower'){const m=mat(0xbfc5ca);[[-1.8,-1.8],[1.8,-1.8],[-1.8,1.8],[1.8,1.8]].forEach(([x,z])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,b.h-4,6),m);c.position.set(x,(b.h-4)/2,z);c.castShadow=true;g.add(c);});
+   const t=new THREE.Mesh(new THREE.CylinderGeometry(3,3,4,20),mat(0x8d6e5a));t.position.y=b.h-2;t.castShadow=true;g.add(t);const cap=new THREE.Mesh(new THREE.ConeGeometry(3.2,1.4,20),mat(0x6b5446));cap.position.y=b.h+.7;g.add(cap);}
+  else if(b.type==='tanks'){[-2.6,2.6].forEach(x=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,b.h,20),mat(0x7d6a5c));t.position.set(x,b.h/2,0);t.castShadow=true;g.add(t);});}
+  else if(b.type==='dome'){g.add(box(b.w,2,b.d,mat(0xd5d8db),0,1,0));const r=new THREE.Mesh(new THREE.CylinderGeometry(b.w/2,b.w/2,b.d,28,1,false,-Math.PI/2,Math.PI),mat(0x55595f,{metalness:.3}));r.rotation.x=-Math.PI/2;r.position.y=2;r.castShadow=true;g.add(r);}
+  else{g.add(box(b.w,b.h,b.d,mat(b.wall),0,b.h/2,0));
+   for(const s of [-1,1])for(const y of [.35,.72])g.add(box(b.w*.86,b.h*.16,.12,winM,0,b.h*y,s*(b.d/2+.02),false));
+   if(b.roof==='gable'){const r=gable(b.w,b.d,b.d*.28,mat(b.roofC));r.position.y=b.h;g.add(r);}else g.add(box(b.w+.6,.5,b.d+.6,mat(b.roofC),0,b.h+.25,0));
+   if(b.solar){const pm=mat(0x1c4ea6,{metalness:.6,roughness:.3});for(let i=0;i<5;i++)for(let j=0;j<3;j++){const p=box(3.4,.12,3.2,pm,-b.w/2+2.6+i*4.2,b.h+.75,-b.d/2+2.8+j*4.4);p.rotation.x=-.15;g.add(p);}}
+   if(b.id==='OPD_ER')g.add(box(4,1.2,.2,mat(0xd01d2e,{emissive:0xff2020,emissiveIntensity:.6}),0,b.h-1,b.d/2+.15,false));}
+  g.traverse(o=>{if(o.isMesh){o.userData.bid=b.id;bMeshes.push(o);}});scene.add(g);
+  if(CONFIG.MODELS[b.id]&&GLTFLoader){new GLTFLoader().load(CONFIG.MODELS[b.id],gl=>{const o=gl.scene,sz=new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());o.scale.setScalar(Math.min(b.w/(sz.x||1),b.d/(sz.z||1)));
+   const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3());o.position.set(-c.x,-bb.min.y,-c.z);
+   g.children.slice().forEach(ch=>{g.remove(ch);ch.traverse(m=>{const ix=bMeshes.indexOf(m);if(ix>=0)bMeshes.splice(ix,1);});});
+   g.add(o);o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;m.userData.bid=b.id;bMeshes.push(m);}});},undefined,e=>console.warn('โหลด GLB ไม่สำเร็จ',b.id,e));}}
+ HOUSES.forEach(([x,z])=>{scene.add(box(7,3.2,6,mat(0xf0ece4),x,1.6,z));const r=gable(7,6,1.8,mat(0x4a4e55));r.position.set(x,3.2,z);scene.add(r);});
+ // ต้นไม้ (Instanced Rendering)
+ const rnd=seeded(42),treeP=[],segs=[...EDGES.map(([a,b])=>[NODES[a],NODES[b]]),[NODES.G,AMB_OUT],[[-220,72],[220,72]]];let guard=0;
+ while(treeP.length<450&&guard++<30000){const x=(rnd()-.5)*240,z=-130+rnd()*240;
+  if(BUILDINGS.some(b=>Math.abs(x-b.x)<b.w/2+3&&Math.abs(z-b.z)<b.d/2+3))continue;if(HOUSES.some(([hx,hz])=>Math.abs(x-hx)<6&&Math.abs(z-hz)<6))continue;
+  if(segs.some(([a,b])=>segDist([x,z],a,b)<(a[1]===72&&b[1]===72?7:5.5)))continue;if(Math.abs(x+1)<12&&Math.abs(z-44)<8)continue;if(D2([x,z],ASSEMBLY)<10)continue;
+  if(Math.abs(x+1)<50&&Math.abs(z+1)<66&&rnd()<.6)continue;treeP.push([x,z,.7+rnd()*.7]);}
+ const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.32,2.4,6),mat(0x5a3d26),treeP.length),crown=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9,1),mat(0xffffff),treeP.length);
+ trunk.castShadow=crown.castShadow=true;const dm=new THREE.Object3D(),pal=[0x2f6e2c,0x3b7d33,0x285e27,0x4a8a3a].map(c=>new THREE.Color(c));
+ treeP.forEach(([x,z,s],k)=>{dm.position.set(x,1.2*s,z);dm.rotation.set(0,0,0);dm.scale.setScalar(s);dm.updateMatrix();trunk.setMatrixAt(k,dm.matrix);crown.setColorAt(k,pal[k%4]);});
+ scene.add(trunk,crown);
+ function sway(time,wind){const a=wind*.0035;for(let k=0;k<crown.count;k++){const [x,z,s]=treeP[k];dm.position.set(x+Math.sin(time*2.2+k)*a*s*3,3.2*s,z);dm.rotation.set(Math.sin(time*2.5+k*.7)*a*.5,0,Math.sin(time*2.2+k)*a);dm.scale.set(s*1.1,s*1.25,s*1.1);dm.updateMatrix();crown.setMatrixAt(k,dm.matrix);}crown.instanceMatrix.needsUpdate=true;}
+ const setTrees=()=>{trunk.count=crown.count=Math.min(treeP.length,Q().trees);sway(0,0);};setTrees();
+ // ตัวละคร
+ const skin=mat(0xe0b48a),legM=mat(0x2a3140),legGeo=new THREE.BoxGeometry(.17,.7,.17);legGeo.translate(0,-.35,0);
+ const bodyGeo=new THREE.CylinderGeometry(.3,.36,1,8),headGeo=new THREE.SphereGeometry(.24,10,8),helmGeo=new THREE.SphereGeometry(.27,10,6,0,Math.PI*2,0,Math.PI/2);
+ function figure(col){const f=new THREE.Group(),m=mat(col),body=new THREE.Mesh(bodyGeo,m),head=new THREE.Mesh(headGeo,skin),helm=new THREE.Mesh(helmGeo,m),a=new THREE.Mesh(legGeo,legM),b=new THREE.Mesh(legGeo,legM);
+  body.position.y=1.2;head.position.y=1.95;helm.position.y=1.98;a.position.set(-.13,.7,0);b.position.set(.13,.7,0);f.add(body,head,helm,a,b);f.traverse(o=>{if(o.isMesh)o.castShadow=true;});f.userData.legs=[a,b];return f;}
+ const labelsEl=$('#labels');labelsEl.innerHTML='';const teamG={},tl={};
+ TEAM_IDS.forEach(id=>{const g=new THREE.Group(),figs=[];[[0,0],[-.85,-.8],[.85,-.8]].forEach(([x,z])=>{const f=figure(TEAMS[id].hex);f.position.set(x,0,z);g.add(f);figs.push(f);});
+  const sel=new THREE.Mesh(new THREE.RingGeometry(1.6,1.9,32),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));sel.rotation.x=-Math.PI/2;sel.position.y=.08;sel.visible=false;g.add(sel);
+  const meshes=[];g.traverse(o=>{if(o.isMesh){o.userData.team=id;meshes.push(o);}});g.userData={figs,sel,meshes};scene.add(g);teamG[id]=g;
+  const el=document.createElement('div');el.className='tlabel';el.dataset.team=id;el.style.background=TEAMS[id].color;labelsEl.appendChild(el);tl[id]=el;});
+ const avatar=figure(0x16325c);avatar.visible=false;scene.add(avatar);
+ // รถพยาบาล
+ const amb=new THREE.Group(),lr=box(.6,.25,.4,new THREE.MeshStandardMaterial({color:0xff2020,emissive:0xff0000}),-.45,2.3,1.2,false),lb=box(.6,.25,.4,new THREE.MeshStandardMaterial({color:0x2040ff,emissive:0x0030ff}),.45,2.3,1.2,false);
+ amb.add(box(2.1,1.9,4.6,mat(0xf5f5f5),0,1.25,0),box(2.12,.35,4.62,mat(0xd01d2e),0,1.1,0,false),box(1.9,.9,.1,mat(0x2a3a4a),0,1.6,2.31,false),lr,lb);scene.add(amb);
+ // ฝน น้ำท่วม
+ const RN=6000,rpos=new Float32Array(RN*6),drops=[],rr=seeded(9);for(let k=0;k<RN;k++)drops.push([(rr()-.5)*180,rr()*60,(rr()-.5)*180]);
+ const rgeo=new THREE.BufferGeometry();rgeo.setAttribute('position',new THREE.BufferAttribute(rpos,3));
+ const rain=new THREE.LineSegments(rgeo,new THREE.LineBasicMaterial({color:0xb8d0ea,transparent:true,opacity:.5}));rain.frustumCulled=false;scene.add(rain);
+ const flood=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0x6b5a3e,transparent:true,opacity:.8,roughness:.15,metalness:.2}));flood.rotation.x=-Math.PI/2;flood.visible=false;scene.add(flood);
+ // เส้นทางอพยพ / รถพยาบาล
+ const routeG=new THREE.Group();routeG.visible=false;scene.add(routeG);let routeSig=null;
+  function buildRoutes(){routeG.children.slice().forEach(c=>{c.geometry.dispose();routeG.remove(c);});routeSig=S?S.closed.join():'';
+  const line=(pts,c,y)=>{if(pts.length<2)return;const ge=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(p[0],y,p[1])));const l=new THREE.Line(ge,new THREE.LineDashedMaterial({color:c,dashSize:1.6,gapSize:.9}));l.computeLineDistances();routeG.add(l);};
+  BUILDINGS.forEach(b=>line([b.door,...route(b.door,ASSEMBLY).pts],0x19c37d,.35));           // เส้นทางอพยพ (เขียว)
+  const ar=route(NODES.G,BLD.OPD_ER.door);line(ar.blocked?[AMB_OUT,NODES.G]:[AMB_OUT,NODES.G,...ar.pts],0x38e1ff,.5); // เส้นทางรถพยาบาล (ฟ้า)
+  (S?S.closed:[]).forEach(k=>{const [a,b]=k.split('-');if(NODES[a]&&NODES[b])line([NODES[a],NODES[b]],0xff2d3d,.7);});} // ถนนถูกปิด (แดง)
+ // ป้ายชื่ออาคาร
+ const bl={};BUILDINGS.forEach(b=>{const el=document.createElement('div');el.className='blabel';el.dataset.b=b.id;el.textContent=b.short;labelsEl.appendChild(el);bl[b.id]=el;});
+ const pv3=new THREE.Vector3();let labelsOn=true,camMode='orbit',flash=0;
+ function proj(x,y,z,el){pv3.set(x,y,z).project(camera);if(pv3.z>1||Math.abs(pv3.x)>1.1||Math.abs(pv3.y)>1.1){el.style.display='none';return;}el.style.display='';el.style.transform=`translate(${(pv3.x*.5+.5)*W()}px,${(-pv3.y*.5+.5)*H()}px) translate(-50%,-100%)`;}
+ // จุดเกิดเหตุ + เอฟเฟกต์
+ const IM={};
+ function mkInc(i){const d=INC[i.key],[x,z]=incLoc(i),g=new THREE.Group(),col=sevHex(i.sev);g.position.set(x,0,z);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(2.2,2.8,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.2;
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,16,10,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.3,depthWrite:false}));beam.position.y=8;g.add(ring,beam);
+  const b=BLD[d.b],fxg=new THREE.Group();if(b)fxg.position.set((b.x-x)*.5,b.h,(b.z-z)*.5);else fxg.position.y=1;g.add(fxg);const fx=[];
+  if(d.prop==='tree'){const t=new THREE.Mesh(new THREE.CylinderGeometry(.5,.75,11,8),mat(0x5a3d26));t.rotation.z=Math.PI/2;t.position.y=.65;const c=new THREE.Mesh(new THREE.IcosahedronGeometry(2.6,1),mat(0x2f6e2c));c.position.set(5.5,1.8,0);c.scale.set(1.2,.75,1.2);t.castShadow=c.castShadow=true;g.add(t,c);}
+  if(d.prop==='smoke')for(let k=0;k<9;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.9,8,6),new THREE.MeshBasicMaterial({color:0x4a4a4a,transparent:true,opacity:.5,depthWrite:false}));m.userData.ph=k/9;fxg.add(m);fx.push(m);}
+  if(d.prop==='spark')for(let k=0;k<14;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.18,.18,.18),new THREE.MeshBasicMaterial({color:0xffd060}));fxg.add(m);fx.push(m);}
+  if(d.prop==='debris'){const r=seeded(7);for(let k=0;k<12;k++){const m=box(.4+r()*1.4,.12,.4+r()*1.2,mat(0x8d9299),(r()-.5)*10,.08,(r()-.5)*6+2);m.rotation.y=r()*3;g.add(m);}}
+  const meshes=[];g.traverse(o=>{if(o.isMesh){o.userData.inc=i.uid;meshes.push(o);}});scene.add(g);
+  const el=document.createElement('div');el.dataset.u=i.uid;labelsEl.appendChild(el);
+  IM[i.uid]={g,el,ring,beam,fx,meshes,prop:d.prop,sev:i.sev};}
+ function rmInc(u){const m=IM[u];if(!m)return;scene.remove(m.g);m.g.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();});m.el.remove();delete IM[u];}
+ // การเดินสำรวจ (First/Third Person)
+ function blockedAt(x,z){return x<-48||x>46||z<-64||z>79||BUILDINGS.some(b=>Math.abs(x-b.x)<b.w/2+.5&&Math.abs(z-b.z)<b.d/2+.5)||HOUSES.some(([hx,hz])=>Math.abs(x-hx)<4&&Math.abs(z-hz)<3.5);}
+ function moveAvatar(dt,time){const av=UI.av,k=UI.keys,sp=(k.has('shift')?18:9)*dt,f=[Math.sin(av.yaw),Math.cos(av.yaw)],rt=[-Math.cos(av.yaw),Math.sin(av.yaw)];let mx=0,mz=0;
+  if(k.has('w')||k.has('arrowup')||k.has('up')){mx+=f[0];mz+=f[1];}if(k.has('s')||k.has('arrowdown')||k.has('down')){mx-=f[0];mz-=f[1];}
+  if(k.has('d')){mx+=rt[0];mz+=rt[1];}if(k.has('a')){mx-=rt[0];mz-=rt[1];}
+  if(k.has('arrowleft')||k.has('left'))av.yaw+=1.8*dt;if(k.has('arrowright')||k.has('right'))av.yaw-=1.8*dt;
+  const L=Math.hypot(mx,mz);if(L){const nx=av.x+mx/L*sp,nz=av.z+mz/L*sp;if(!blockedAt(nx,av.z))av.x=nx;if(!blockedAt(av.x,nz))av.z=nz;}
+  avatar.position.set(av.x,0,av.z);avatar.rotation.y=av.yaw;const sw=L?Math.sin(time*10)*.6:0;avatar.userData.legs[0].rotation.x=sw;avatar.userData.legs[1].rotation.x=-sw;const p=av.pitch;
+  if(camMode==='fps'){camera.position.set(av.x,1.7,av.z);camera.lookAt(av.x+f[0]*Math.cos(p),1.7+Math.sin(p),av.z+f[1]*Math.cos(p));}
+  else{camera.position.set(av.x-f[0]*7,clamp(4-p*5,1.5,14),av.z-f[1]*7);camera.lookAt(av.x+f[0]*2,1.6,av.z+f[1]*2);}}
+ // คลิก / ชี้ / ลาก
+ const cv=renderer.domElement,ray=new THREE.Raycaster(),pv=new THREE.Vector2();let down=null,lastHover=0;
+ function pickAt(cx,cy){const rc=cv.getBoundingClientRect();pv.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(pv,camera);
+  const list=[...bMeshes,...TEAM_IDS.flatMap(id=>teamG[id].userData.meshes),...Object.values(IM).flatMap(m=>m.meshes)];const h=ray.intersectObjects(list,false)[0];return h?h.object.userData:null;}
+ cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY};hideTip();});
+ cv.addEventListener('pointermove',e=>{if(down&&(camMode==='fps'||camMode==='tps')){UI.av.yaw-=(e.clientX-down.lx)*.005;UI.av.pitch=clamp(UI.av.pitch-(e.clientY-down.ly)*.004,-1.2,1.2);down.lx=e.clientX;down.ly=e.clientY;return;}
+  if(down||e.pointerType!=='mouse')return;const now=performance.now();if(now-lastHover<90)return;lastHover=now;const t=tipFor(pickAt(e.clientX,e.clientY));if(t)showTip(t,e.clientX,e.clientY);else hideTip();cv.style.cursor=t?'pointer':'';});
+ cv.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6)handlePick(pickAt(e.clientX,e.clientY));down=null;});
+ cv.addEventListener('pointerleave',()=>{down=null;hideTip();});
+ // กล้อง
+ function setCam(m){camMode=m;const orb=m==='orbit'||m==='bird';controls.enabled=orb;avatar.visible=m==='tps';
+  if(m==='orbit'){controls.enableRotate=true;controls.target.set(0,0,-5);camera.position.set(75,85,105);}
+  if(m==='bird'){controls.enableRotate=false;controls.target.set(0,0,-2);camera.position.set(0,175,-1.9);}
+  if(orb)controls.update();}
+ function focus(x,z){if(camMode!=='orbit')setCam('orbit');controls.target.set(x,0,z);camera.position.set(x+26,30,z+36);controls.update();}
+ function setQuality(){const q=Q();renderer.setPixelRatio(Math.min(devicePixelRatio,q.pr));renderer.setSize(W(),H());
+  if(renderer.shadowMap.enabled!==q.sh){renderer.shadowMap.enabled=q.sh;scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true);});}
+  sun.shadow.mapSize.set(q.map,q.map);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}setTrees();}
+ const onR=()=>{renderer.setSize(W(),H());camera.aspect=W()/H();camera.updateProjectionMatrix();};addEventListener('resize',onR);
+ // อัปเดตทุกเฟรม
+ function update(dt,time){if(!S)return;const w=S.wx;
+  const dark=clamp(w.k*Math.max(w.rain,w.wind/100),0,1)*.8;scene.background.copy(C1).lerp(C2,dark);scene.fog.color.copy(scene.background);
+  if(w.rain>.6&&Math.random()<dt*.07){flash=1;setTimeout(()=>SFX.thunder(),300+Math.random()*900);}flash=Math.max(0,flash-dt*4);
+  sun.intensity=2.6*(1-dark*.75);hemi.intensity=1.3*(1-dark*.45)+flash*3.5;
+  winM.emissiveIntensity=(S.meters.power<35&&!S.gen)?0:dark>.3?.7:.12;               // ไฟดับ = หน้าต่างมืด
+  const n=Math.floor(Math.min(RN,Q().rain)*clamp(w.rain,0,1)),sl=w.wind*.012;           // ฝน
+  for(let k=0;k<n;k++){const d=drops[k];d[1]-=dt*45;if(d[1]<0)d[1]+=60;rpos.set([d[0],d[1],d[2],d[0]+sl,d[1]+1.2,d[2]],k*6);}
+  rgeo.attributes.position.needsUpdate=true;rgeo.setDrawRange(0,n*2);rain.visible=n>0;
+  flood.visible=w.flood>.02;flood.position.y=Math.max(.04,w.flood*.7);flood.material.opacity=.55+.3*Math.min(1,w.flood); // น้ำท่วม
+  if(w.wind>3)sway(time,w.wind);
+  for(const id of TEAM_IDS){const tm=S.teams[id],g=teamG[id],dx=tm.x-g.position.x,dz=tm.z-g.position.z;if(Math.hypot(dx,dz)>.005)g.rotation.y=Math.atan2(dx,dz);g.position.set(tm.x,0,tm.z);
+   g.userData.figs.forEach((f,k)=>{const [la,lb2]=f.userData.legs,s=tm.st==='move'?Math.sin(time*10+k)*.6:0;la.rotation.x=s;lb2.rotation.x=-s;f.position.y=tm.st==='work'?Math.abs(Math.sin(time*4+k))*.12:0;});
+   g.userData.sel.visible=UI.selTeam===id;const el=tl[id],txt=`${TEAMS[id].icon} ${TEAMS[id].short}${tm.st==='move'?' 🚶':tm.st==='work'?' 🔧':''}`;if(el.textContent!==txt)el.textContent=txt;el.classList.toggle('sel',UI.selTeam===id);proj(tm.x,3.2,tm.z,el);}
+  const A=S.amb,adx=A.x-amb.position.x,adz=A.z-amb.position.z;if(Math.hypot(adx,adz)>.01)amb.rotation.y=Math.atan2(adx,adz);amb.position.set(A.x,0,A.z);const blink=Math.floor(time*4)%2===0;lr.visible=blink;lb.visible=!blink;
+  const live=new Set();
+  for(const i of S.inc){if(i.st==='resolved')continue;live.add(i.uid);if(!IM[i.uid])mkInc(i);const m=IM[i.uid],d=INC[i.key],[x,z]=incLoc(i);
+   if(m.sev!==i.sev){m.sev=i.sev;m.ring.material.color.setHex(sevHex(i.sev));m.beam.material.color.setHex(sevHex(i.sev));}
+   const s=1+.25*Math.sin(time*5);m.ring.scale.set(s,s,s);m.beam.material.opacity=.18+.15*(1+Math.sin(time*5))/2;
+   m.fx.forEach((f,k)=>{if(m.prop==='smoke'){const p=(f.userData.ph+time*.18)%1;f.position.set(Math.sin(k*2.1)*.6+p*w.wind*.03,p*7,Math.cos(k*1.7)*.6);f.scale.setScalar(.6+p*1.6);f.material.opacity=.55*(1-p);}
+    else{f.visible=Math.random()<.6;f.position.set((Math.random()-.5)*1.6,Math.random()*1.2,(Math.random()-.5)*1.6);}});
+   const work=i.q!=null&&Game.allArrived(i);m.el.className=`ilabel s${i.sev}${work?' resp':''}`;
+   const txt=(work?'🔧 ':'🚨 ')+(d.t.length>30?d.t.slice(0,30)+'…':d.t)+(work?` ${Math.round(i.prog*100)}%`:'');if(m.el.textContent!==txt)m.el.textContent=txt;proj(x,7,z,m.el);}
+  Object.keys(IM).forEach(u=>{if(!live.has(u))rmInc(u);});
+  if(routeG.visible&&routeSig!==S.closed.join())buildRoutes();
+  if(camMode==='orbit'||camMode==='bird')controls.update();else moveAvatar(dt,time);
+  BUILDINGS.forEach(b=>{if(!labelsOn)bl[b.id].style.display='none';else proj(b.x,b.h+2.5,b.z,bl[b.id]);});
+  renderer.render(scene,camera);}
+ function dispose(){removeEventListener('resize',onR);controls.dispose();renderer.dispose();try{renderer.forceContextLoss();}catch(e){}cv.remove();labelsEl.innerHTML='';}
+ return{kind:'3d',update,setCam,setQuality,setRoutes(on){routeG.visible=on;if(on)buildRoutes();},setLabels(on){labelsOn=on;},focus,resize:onR,dispose};
+}
+
+/* ===== 1b. 2D FALLBACK (เมื่ออุปกรณ์ไม่รองรับ WebGL) ===== */
+function make2D(host){$('#labels').innerHTML='';const cv=document.createElement('canvas');host.appendChild(cv);const ctx=cv.getContext('2d');
+ let sc=5,ox=0,oz=0,routesOn=false,down=null;const W=()=>host.clientWidth||innerWidth,H=()=>host.clientHeight||innerHeight;
+ const resize=()=>{const r=Math.min(devicePixelRatio,2);cv.width=W()*r;cv.height=H()*r;cv.style.width=W()+'px';cv.style.height=H()+'px';ctx.setTransform(r,0,0,r,0,0);sc=Math.min(W()/110,H()/150);};resize();addEventListener('resize',resize);
+ const P=(x,z)=>[W()/2+(x-ox)*sc,H()/2+(z-oz)*sc];
+ const ln=(a,b,c,w,dash)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(...P(a[0],a[1]));ctx.lineTo(...P(b[0],b[1]));ctx.stroke();ctx.setLineDash([]);};
+ function update(dt,time){if(!S)return;ctx.fillStyle='#3f6e30';ctx.fillRect(0,0,W(),H());const [lx,lz]=P(-49,-65);ctx.fillStyle='#6fa94a';ctx.fillRect(lx,lz,96*sc,128*sc);
+  ctx.lineCap='round';EDGES.forEach(([a,b])=>ln(NODES[a],NODES[b],'#5b5f66',6*sc));ln(NODES.G,AMB_OUT,'#5b5f66',6*sc);
+  S.closed.forEach(k=>{const [a,b]=k.split('-');ln(NODES[a],NODES[b],'rgba(255,45,61,.85)',2*sc,[6,4]);});
+  if(S.wx.flood>.02){ctx.fillStyle=`rgba(107,90,62,${Math.min(.6,S.wx.flood*.55)})`;ctx.fillRect(0,0,W(),H());}
+  ctx.textAlign='center';
+  BUILDINGS.forEach(b=>{const [x,y]=P(b.x-b.w/2,b.z-b.d/2);ctx.fillStyle=b.wall||'#bfc5ca';ctx.fillRect(x,y,b.w*sc,b.d*sc);ctx.strokeStyle='#223';ctx.lineWidth=1;ctx.strokeRect(x,y,b.w*sc,b.d*sc);
+   ctx.fillStyle='#0a1a33';ctx.font=`600 ${Math.max(9,sc*2)}px Sarabun`;const [tx,ty]=P(b.x,b.z+1);ctx.fillText(b.short,tx,ty);});
+  if(routesOn)BUILDINGS.forEach(b=>{let p=b.door;route(b.door,ASSEMBLY).pts.forEach(q=>{ln(p,q,'#19c37d',2,[5,4]);p=q;});});
+  const [qx,qy]=P(ASSEMBLY[0],ASSEMBLY[1]);ctx.fillStyle='rgba(25,195,125,.6)';ctx.beginPath();ctx.arc(qx,qy,3*sc,0,7);ctx.fill();
+  S.inc.filter(i=>i.st!=='resolved').forEach(i=>{const [ix,iz]=incLoc(i),[x,y]=P(ix,iz),r=(2.5+Math.sin(time*5)*.6)*sc;ctx.fillStyle=['','#ffd60a','#ff8c1a','#ff2d3d','#ff2d3d'][i.sev];ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.font='600 11px Sarabun';ctx.fillText('🚨 '+INC[i.key].t.slice(0,26),x,y-r-4);});
+  TEAM_IDS.forEach(id=>{const tm=S.teams[id],[x,y]=P(tm.x,tm.z);ctx.fillStyle=TEAMS[id].color;ctx.beginPath();ctx.arc(x,y,1.4*sc,0,7);ctx.fill();if(UI.selTeam===id){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}ctx.fillStyle='#fff';ctx.font='600 10px Sarabun';ctx.fillText(TEAMS[id].short,x,y+1.4*sc+11);});
+  const [ax,ay]=P(S.amb.x,S.amb.z);ctx.fillStyle='#fff';ctx.fillRect(ax-sc,ay-sc*2,sc*2,sc*4);ctx.fillStyle=Math.floor(time*4)%2?'#f22':'#22f';ctx.fillRect(ax-sc*.6,ay-sc*.6,sc*1.2,sc*1.2);
+  if(S.wx.rain>.05){ctx.strokeStyle='rgba(200,220,255,.35)';ctx.lineWidth=1;ctx.beginPath();for(let k=0;k<S.wx.rain*250;k++){const x=Math.random()*W(),y=Math.random()*H();ctx.moveTo(x,y);ctx.lineTo(x+3,y+12);}ctx.stroke();}}
+ function pickAt(px,py){const r=cv.getBoundingClientRect(),x=(px-r.left-W()/2)/sc+ox,z=(py-r.top-H()/2)/sc+oz;
+  for(const i of S.inc)if(i.st!=='resolved'&&D2(incLoc(i),[x,z])<4)return{inc:i.uid};
+  for(const id of TEAM_IDS)if(D2([S.teams[id].x,S.teams[id].z],[x,z])<3)return{team:id};
+  const b=BUILDINGS.find(b=>Math.abs(x-b.x)<b.w/2&&Math.abs(z-b.z)<b.d/2);return b?{bid:b.id}:null;}
+ cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,ox,oz};});
+ cv.addEventListener('pointermove',e=>{if(down){ox=down.ox-(e.clientX-down.x)/sc;oz=down.oz-(e.clientY-down.y)/sc;return;}const t=tipFor(pickAt(e.clientX,e.clientY));if(t)showTip(t,e.clientX,e.clientY);else hideTip();});
+ cv.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6)handlePick(pickAt(e.clientX,e.clientY));down=null;});
+ cv.addEventListener('wheel',e=>{e.preventDefault();sc=clamp(sc*(e.deltaY<0?1.1:.9),2,20);},{passive:false});
+ return{kind:'2d',update,setCam(){},setQuality(){},setRoutes(on){routesOn=on;},setLabels(){},focus(x,z){ox=x;oz=z;},resize,dispose(){removeEventListener('resize',resize);cv.remove();}};}
+
+/* ===== UI: หน้าจอ / HUD / แท็บ / หน้าต่าง ===== */
+UI.keys=new Set();UI.av={x:-12,z:30,yaw:Math.PI,pitch:0};
+const LC={alert:'#ffb3ba',ok:'#9ff0c9',warn:'#ffd29e',phase:'#38e1ff'};
+function show(n){['loading','start','select','game','aar'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==n));UI.screen=n;if(n!=='game'){SFX.rain(0);hideTip();}}
+function showTip(h,x,y){const t=$('#tooltip');t.innerHTML=h;t.style.left=(x+14)+'px';t.style.top=(y+14)+'px';t.classList.remove('hidden');}
+function hideTip(){$('#tooltip').classList.add('hidden');}
+function teamStat(id){const tm=S.teams[id],i=tm.task&&findInc(tm.task);return tm.st==='move'?`🚶 กำลังเดินทาง${i?' → '+INC[i.key].t:''}`:tm.st==='work'&&i?`🔧 ปฏิบัติการ: ${INC[i.key].t}`:'⏳ พร้อมรับคำสั่ง';}
+function incStatus(i){if(i.st==='resolved')return`✅ ควบคุมได้แล้ว (${fmtT(i.tRes)})`;if(i.q==null)return'⚖️ รอการตัดสินใจ';if(!Game.allArrived(i))return'🚶 รอทีมหลักถึงพื้นที่';return`🔧 กำลังปฏิบัติการ ${Math.round(i.prog*100)}%`;}
+function tipFor(ud){if(!ud||!S)return null;
+ if(ud.inc){const i=findInc(ud.inc);return i?`<b>🚨 ${esc(INC[i.key].t)}</b><br><span class="small">${UI.selTeam?'คลิกเพื่อส่ง '+TEAMS[UI.selTeam].short:'คลิกเพื่อตัดสินใจ/สั่งการ'}</span>`:null;}
+ if(ud.team)return`<b>${TEAMS[ud.team].icon} ${TEAMS[ud.team].name}</b><br><span class="small">${esc(teamStat(ud.team))}</span>`;
+ if(ud.bid)return`<b>${esc(BLD[ud.bid].name)}</b><br><span class="small">คลิกเพื่อดูข้อมูลและเข้าสู่พื้นที่</span>`;return null;}
+function handlePick(ud){if(!S)return;if(!ud){$('#bldInfo').classList.add('hidden');return;}if(ud.inc)return incClick(ud.inc);if(ud.team)return selectTeam(ud.team);if(ud.bid)return showBld(ud.bid);}
+function incClick(u){const i=findInc(u);if(!i)return;if(UI.selTeam&&i.st!=='resolved'){Game.dispatch(UI.selTeam,u);UI.selTeam=null;renderTab();}else openIncident(u);}
+function selectTeam(id){UI.selTeam=UI.selTeam===id?null:id;if(UI.selTeam)toast(`เลือก ${TEAMS[id].icon} ${TEAMS[id].short} — คลิกจุดเกิดเหตุเพื่อสั่งการ`,'ok');renderTab();}
+function setCamUI(m,silent){if(!R)return;if(R.kind==='2d'&&m!=='orbit'){toast('โหมดแผนที่ 2D ไม่รองรับการเปลี่ยนมุมกล้อง','warn');return;}R.setCam(m);
+ $('#grpCam button').forEach(b=>b.classList.toggle('on',b.dataset.cam===m));$('#dpad').classList.toggle('hidden',!(m==='fps'||m==='tps'));
+ if(!silent&&(m==='fps'||m==='tps'))toast('เดิน: W A S D / ลูกศร · ลากเมาส์เพื่อหันมอง · Shift = วิ่ง','ok');}
+function speedUI(){$('#grpSpeed button').forEach(b=>b.classList.toggle('on',+b.dataset.speed===S.speed));$('#grpSpeed [data-speed="0"]').textContent=S.speed===0?'▶':'⏸';}
+function setSpeed(v){if(!S)return;if(v===0){if(S.speed>0){S.prevSpeed=S.speed;S.speed=0;}else S.speed=S.prevSpeed||1;}else S.speed=v;speedUI();}
+function renderScn(){$('#scnGrid').innerHTML=Object.entries(SCN).map(([k,s])=>`<div class="scn${UI.selScn===k?' on':''}" data-scn="${k}"><div class="ic">${s.ic}</div><h3>${esc(s.n)}</h3><p>${esc(s.d)}</p><div class="small" style="margin-top:6px">${s.ev.length} เหตุการณ์ · ${CONFIG.END} นาทีในเกม (~${Math.round(CONFIG.END*CONFIG.SPM/60)} นาทีจริงที่ 1x)</div></div>`).join('');}
+
+function renderHUD(){const r=readiness(),g=$('#readiness');g.textContent=Math.round(r)+'%';g.style.color=mColor(r);
+ $('#readinessTxt').textContent=r>=70?'พร้อมให้บริการ':r>=45?'ให้บริการได้บางส่วน':r>=25?'วิกฤต — ต้องเร่งแก้ไข':'ล้มเหลว — เสี่ยงต่อผู้ป่วยสูงมาก';
+ $('#eocChip').innerHTML=S.eoc?`<span class="chip ok">EOC เปิด ${fmtT(S.eocT)}</span>`:'<span class="chip bad">EOC ยังไม่เปิด</span>';$('#btnEOC').disabled=S.eoc;
+ $('#meters').innerHTML=Object.keys(METERS).map(k=>{const v=S.meters[k];return`<div class="meter"><span>${METERS[k]}</span><div class="bar"><i style="width:${v}%;background:${mColor(v)}"></i></div><b>${Math.round(v)}</b></div>`;}).join('')+
+  (S.gen?'<div class="small">⚡ เครื่องกำเนิดไฟฟ้าทำงาน (ใช้น้ำมัน ~3 ลิตร/นาที)</div>':'')+(S.closed.length?`<div class="small" style="color:#ffb3ba">⛔ ถนนถูกปิด ${S.closed.length} ช่วง</div>`:'');
+ $('#resources').innerHTML=Object.keys(RES).map(k=>{const v=S.res[k];return`<div class="res"><span>${RES[k][0]}</span><b class="${v<RES[k][2]*.25?'low':''}">${Math.round(v).toLocaleString()} ${RES[k][1]}</b></div>`;}).join('')+S.deliv.map(x=>`<div class="small">🚚 ${RES[x.k][0]} +${x.amt} ถึง ${fmtT(x.at)}</div>`).join('');
+ const w=S.wx;$('#weather').innerHTML=[['ความเร็วลม',w.wind+' กม./ชม.'],['ปริมาณฝน',Math.round(w.rain*80)+' มม./ชม.'],['ระดับน้ำท่วม',Math.round(w.flood*55)+' ซม.'],['ระดับเตือนภัย',w.level]].map(([l,v],k)=>`<div><b${k===3?' style="font:600 13px Sarabun"':''}>${v}</b>${l}</div>`).join('');
+ $('#tbClock').textContent=fmtT(S.t);$('#tbRound').textContent=PHASES[S.phase];$('#tbWall').textContent=new Date().toLocaleTimeString('th-TH')+' · '+(S.mode==='training'?'ฝึกอบรม':'ซ้อมจริง');
+ $('#incCount').textContent=S.inc.filter(i=>i.st!=='resolved').length;const E=CONFIG.END;
+ $('#tl').innerHTML=PHASES.map((p,k)=>`<div class="ph" style="width:${(PH_B[k+1]-PH_B[k])/E*100}%;background:${['rgba(31,162,255,.35)','rgba(255,45,61,.35)','rgba(25,195,125,.35)'][k]}">${p}</div>`).join('')+
+  S.inc.map(i=>`<div class="tick" title="${esc(INC[i.key].t)}" style="left:${i.t0/E*100}%;background:${i.st==='resolved'?'#19c37d':['','#ffd60a','#ff8c1a','#ff2d3d','#ff2d3d'][i.sev]}"></div>`).join('')+`<div id="tlNow" style="left:${Math.min(100,S.t/E*100)}%"></div>`;}
+
+function renderTab(){if(!S)return;let h='';
+ if(UI.tab==='inc'){const L=[...S.inc].sort((a,b)=>(a.st==='resolved')-(b.st==='resolved')||b.sev-a.sev||a.t0-b.t0);
+  h=L.length?L.map(i=>{const d=INC[i.key],done=i.st==='resolved';return`<div class="card s${i.sev}${done?' done':''}"><h4><span class="sev s${i.sev}">${i.sev}</span>${esc(d.t)}${i.esc&&!done?' 🔺':''}</h4>
+   <div class="small">📍 ${esc(locName(i))} · ${fmtT(i.t0)}</div><div class="small">${incStatus(i)}</div>
+   <div class="small">ทีมหลัก: ${d.req.map(id=>{const tm=S.teams[id],on=tm.task===i.uid;return`${TEAMS[id].icon}${TEAMS[id].short}${on?(tm.st==='work'?' ✓':' 🚶'):' ✗'}`;}).join(' · ')}</div>
+   ${i.q!=null&&!done?`<div class="pbar"><i style="width:${i.prog*100}%"></i></div>`:''}
+   ${done?'':`<div class="acts"><button class="btn sm ${i.q==null?'red':''}" data-act="openInc" data-u="${i.uid}">${i.q==null?'⚖️ ตัดสินใจ':'📋 รายละเอียด'}</button>${d.req.filter(id=>S.teams[id].task!==i.uid).map(id=>`<button class="btn sm green" data-act="dispatch" data-team="${id}" data-u="${i.uid}">ส่ง ${TEAMS[id].short}</button>`).join('')}${UI.selTeam&&!d.req.includes(UI.selTeam)&&S.teams[UI.selTeam].task!==i.uid?`<button class="btn sm ghost" data-act="dispatch" data-team="${UI.selTeam}" data-u="${i.uid}">ส่ง ${TEAMS[UI.selTeam].short} (เสริม)</button>`:''}</div>`}</div>`;}).join(''):'<div class="small">ยังไม่มีเหตุการณ์ — ติดตามการแจ้งเตือนสภาพอากาศ</div>';}
+ else if(UI.tab==='team'){h=`<div class="small" style="margin-bottom:6px">💡 เลือกทีม แล้วคลิกจุดเกิดเหตุในฉากเพื่อสั่งการ · ทีมบัญชาการอยู่ที่ EOC: ${Game.cmdAtEOC()?'✓':'✗'} (เมื่อเปิด EOC และ IC ประจำที่ ทุกทีมทำงานเร็วขึ้น 15%)</div>`+
+  TEAM_IDS.map(id=>{const tm=S.teams[id],sel=UI.selTeam===id;return`<div class="card" style="border-left:4px solid ${TEAMS[id].color}"><h4>${TEAMS[id].icon} ${TEAMS[id].name}</h4><div class="small">${TEAMS[id].role}</div><div style="margin-top:4px;font-size:12.5px">${esc(teamStat(id))}</div><div class="small">คะแนนสะสม ${tm.pts} · สำเร็จ ${tm.done} · ส่งผิดภารกิจ ${tm.wrong}</div>
+   <div class="acts"><button class="btn sm ${sel?'orange':''}" data-act="selTeam" data-team="${id}">${sel?'✓ เลือกอยู่':'เลือกทีม'}</button><button class="btn sm ghost" data-act="focusTeam" data-team="${id}">🎯 ดูตำแหน่ง</button>${tm.task||D2([tm.x,tm.z],EOC)>6?`<button class="btn sm ghost" data-act="recall" data-team="${id}">↩️ กลับ EOC</button>`:''}</div></div>`;}).join('');}
+ else if(UI.tab==='bcp'){const act=S.inc.filter(i=>i.st!=='resolved'),L=act.length?act:S.inc.slice(-3),sm=VulnStore.summary();
+  h='<div class="small" style="margin-bottom:6px">เหตุการณ์ → ความเปราะบาง → ตัวชี้วัด → มาตรการ BCP → การตัดสินใจ → ผลลัพธ์</div>'+(L.length?L.map(i=>{const d=INC[i.key];return`<div class="card s${i.sev}"><h4>${esc(d.t)}</h4><div class="small">ระบบที่กระทบ: ${Object.keys(d.dr).map(k=>METERS[k]).join(', ')||'การเตรียมพร้อม'}</div>
+   <div>${d.ind.filter(id=>VMAP[id]).map(id=>`<span class="ind${i.q!=null?' pr':''}" title="${esc(VMAP[id].text)}">${id}·B${VMAP[id].before}</span>`).join('')}</div><div class="small" style="margin-top:4px">🛡️ ${esc(d.bcp)}</div>
+   <div class="small">⚖️ ${i.q==null?'ยังไม่ตัดสินใจ':QL[i.q]} · ผลลัพธ์: ${i.st==='resolved'?'ควบคุมได้':i.esc?'ลุกลาม':'กำลังดำเนินการ'}</div></div>`;}).join(''):'<div class="small">ยังไม่มีเหตุการณ์</div>')+
+   `<div class="sec-h" style="margin-top:10px">สรุป 117 ตัวชี้วัด (Before/After แยกจากผลซ้อม)</div><table class="t"><tr><th>ด้าน</th><th>n</th><th>Before</th><th>After</th></tr>${Object.keys(VULN_DOM).map(d=>`<tr><td>${VULN_DOM[d]}</td><td>${sm[d].n}</td><td>${sm[d].beforeAvg}</td><td>${sm[d].afterAvg??'-'} (${sm[d].assessed})</td></tr>`).join('')}</table><div class="acts"><button class="btn sm" data-act="vuln">🧩 เปิดแบบประเมิน 117 ตัวชี้วัด</button></div>`;}
+ else if(UI.tab==='log'){h=S.log.slice(-100).reverse().map(l=>`<div style="font-size:12.5px;padding:2px 0;border-bottom:1px dashed rgba(56,160,255,.12);color:${LC[l.lv]||'#cfe3ff'}"><span class="small">${fmtT(l.t)}</span> ${esc(l.m)}</div>`).join('')||'<div class="small">ยังไม่มีบันทึก</div>';}
+ else{const sc=Score.compute();h=`<div class="gauge" style="color:${mColor(sc.overall)}">${sc.overall}<span style="font-size:18px"> / 100 (${sc.grade})</span></div>`+
+  Object.keys(DIMS).map(k=>`<div class="meter" style="grid-template-columns:150px 1fr 30px"><span>${DIMS[k]}</span><div class="bar"><i style="width:${sc.dims[k]}%;background:${mColor(sc.dims[k])}"></i></div><b>${sc.dims[k]}</b></div>`).join('')+
+  '<div class="sec-h" style="margin-top:10px">คะแนนรายทีม</div>'+TEAM_IDS.map(id=>`<div class="res"><span>${TEAMS[id].icon} ${TEAMS[id].name}</span><b>${sc.teams[id]??'-'}</b></div>`).join('')+
+  `<div class="small" style="margin-top:8px">น้ำหนัก (ค่าตั้งต้น ปรับได้ที่ W_SC): ${Object.keys(W_SC).map(k=>DIMS[k]+' '+W_SC[k]*100+'%').join(' · ')}</div>`;}
+ $('#tabBody').innerHTML=h;}
+
+/* ----- หน้าต่าง (Modal) ----- */
+function openModal(h,wide){const b=$('#modalBox');b.className='modal-box'+(wide?' wide':'');b.innerHTML=h;$('#modal').classList.remove('hidden');UI.modal=true;}
+function closeModal(skip){$('#modal').classList.add('hidden');UI.modal=false;UI.cur=null;if(!skip)nextQueued();}
+function nextQueued(){if(!S||S.ended||UI.screen!=='game')return;while(UI.queue.length){const u=UI.queue.shift(),i=findInc(u);if(i&&i.q==null&&i.st!=='resolved'){openIncident(u);return;}}}
+function openIncident(u){const i=findInc(u);if(!i||!S)return;const d=INC[i.key];UI.cur=u;
+ const steps=['เหตุการณ์','ความเปราะบาง','ตัวชี้วัด','มาตรการ BCP','การตัดสินใจ','ผลลัพธ์'],upto=i.q==null?4:5;
+ const aff=Object.keys(d.dr).map(k=>`${METERS[k]} (${Math.round(S.meters[k])})`).join(', ')||'ความพร้อมของระบบบัญชาการ';
+ const inds=d.ind.filter(id=>VMAP[id]).map(id=>`<span class="ind${i.q!=null?' pr':''}" title="${esc(VMAP[id].text)}">${id} · Before ${VMAP[id].before}</span>`).join('');
+ const resTxt=Object.entries(d.r||{}).map(([k,v])=>`${RES[k][0]} ${v} ${RES[k][1]}`).join(', ')||'ไม่มี';
+ let h=`<h2><span class="sev s${i.sev}">ระดับ ${i.sev}</span> ${esc(d.t)}</h2>
+ <div class="small">📍 ${esc(locName(i))} · เกิด ${fmtT(i.t0)} (ผ่านมา ${Math.round(S.t-i.t0)} นาที) · ทีมหลัก: ${d.req.map(id=>TEAMS[id].icon+' '+TEAMS[id].short).join(', ')}${i.ch?' · เหตุต่อเนื่อง':''}${i.esc?' · 🔺 ลุกลามแล้ว':''}</div>
+ <div class="chain">${steps.map((s,k)=>`<span class="${k<=upto?'on':''}">${s}</span>`).join('<i>→</i>')}</div>
+ <div class="small"><b>ความเปราะบาง (ระบบที่ได้รับผลกระทบ):</b> ${aff}</div>
+ <div style="margin:6px 0"><span class="small"><b>ตัวชี้วัดที่เกี่ยวข้อง:</b></span> ${inds}</div>
+ <div class="small"><b>มาตรการ BCP:</b> ${esc(d.bcp)}</div><div class="q">${esc(d.q)}</div>`;
+ if(i.q==null){h+=i.order.map(k=>`<label class="opt"><input type="radio" name="opt" value="${k}"><span>${esc(d.o[k][0])}</span></label>`).join('')+
+  `<div class="acts"><button class="btn red" data-act="decide">✔ ยืนยันการตัดสินใจ</button><button class="btn ghost" data-act="closeModal">ตัดสินใจภายหลัง</button><span class="small">${S.mode==='exercise'?'⚠️ โหมดซ้อมจริง: เวลายังเดินต่อ':'⏸ เวลาหยุดระหว่างตัดสินใจ'}</span></div>`;}
+ else{const o=d.o[i.opt],best=d.o.find(x=>x[1]===3);
+  h+=`<div class="fb q${i.q}"><b>ผลประเมิน: ${QL[i.q]}</b><br>ทางเลือกของคุณ: ${esc(o[0])}<br><b>เหตุผล:</b> ${esc(o[2])}${i.q<3?`<br><b>แนวทางที่เหมาะสมที่สุด:</b> ${esc(best[0])}`:''}<br><b>ผลต่อสถานการณ์:</b> ${i.q>=2?'ผลกระทบต่อระบบลดลง ทีมปฏิบัติงานได้เร็ว':'ผลกระทบต่อระบบยังรุนแรง ทีมปฏิบัติงานช้าลง'}${d.chain&&i.q<=1?` · ⚠️ เสี่ยงเกิดเหตุต่อเนื่อง: ${esc(INC[d.chain].t)}`:''}</div>`;
+  h+=i.st==='resolved'?`<div class="fb q3">✅ ควบคุมสถานการณ์ได้เมื่อ ${fmtT(i.tRes)}</div>`:`<div class="small">${incStatus(i)}</div><div class="pbar"><i style="width:${i.prog*100}%"></i></div>`;}
+ if(i.st!=='resolved')h+=`<h3>สั่งการทีม</h3><div class="small">ทรัพยากรที่ใช้เมื่อเริ่มปฏิบัติงาน: ${resTxt}</div><div class="acts">${TEAM_IDS.map(id=>{const on=S.teams[id].task===u,req=d.req.includes(id);return`<button class="btn sm ${req?'green':'ghost'}" data-act="dispatch" data-team="${id}" data-u="${u}" ${on?'disabled':''}>${TEAMS[id].icon} ${TEAMS[id].short}${req?' (ทีมหลัก)':' (เสริม)'}${on?' ✓':''}</button>`;}).join('')}<button class="btn sm orange" data-act="dispatchReq" data-u="${u}">🚀 ส่งทีมหลักทั้งหมด</button></div>`;
+ if(i.q!=null)h+='<div class="acts" style="margin-top:12px"><button class="btn" data-act="closeModal">ปิด</button></div>';
+ openModal(h);}
+function openRequest(){if(!S)return;openModal(`<h2>📦 ขอสนับสนุนทรัพยากร</h2><div class="small">ทีมบริหารเป็นผู้ประสาน ของมาถึงตามเวลาในเกม</div>
+ <table class="t" style="margin-top:8px"><tr><th>ทรัพยากร</th><th>คงเหลือ</th><th>ขอได้</th><th>แหล่ง</th><th>ถึงใน</th><th></th></tr>${REQUESTS.map(q=>{const p=S.deliv.find(x=>x.k===q.k);return`<tr><td>${RES[q.k][0]}</td><td>${Math.round(S.res[q.k])} ${RES[q.k][1]}</td><td>+${q.amt}</td><td>${esc(q.src)}</td><td>${q.eta} นาที</td><td>${p?`กำลังจัดส่ง (ถึง ${fmtT(p.at)})`:`<button class="btn sm orange" data-act="req" data-k="${q.k}">ขอ</button>`}</td></tr>`;}).join('')}</table>
+ <div class="acts"><button class="btn ghost" data-act="closeModal">ปิด</button></div>`);}
+async function openRecent(){openModal('<h2>📊 ประวัติการซ้อม (Google Sheets)</h2><div id="recentBody" class="small">กำลังโหลด...</div><div class="acts"><button class="btn ghost" data-act="closeModal">ปิด</button></div>',true);
+ try{const d=await API.recent(30);if(!d||!d.ok)throw new Error((d&&d.error)||'ไม่มีข้อมูล');API.set('ok');const el=$('#recentBody');if(!el)return;
+  el.innerHTML=d.rows.length?`<table class="t"><tr><th>บันทึกเมื่อ</th><th>Session</th><th>สถานะ</th><th>รอบ</th><th>สถานการณ์</th><th>ความพร้อม</th><th>คะแนน</th></tr>${d.rows.map(r=>`<tr><td>${esc(r.savedAt?new Date(r.savedAt).toLocaleString('th-TH'):'')}</td><td>${esc(r.sessionId)}</td><td>${esc(r.stage)}</td><td>${esc(r.round)} ${esc(r.roundName)}</td><td>${esc(r.scenario)}</td><td>${esc(r.readiness)}</td><td>${esc(r.overall)} ${esc(r.grade)}</td></tr>`).join('')}</table>`:'ยังไม่มีข้อมูล';}
+ catch(e){const el=$('#recentBody');if(el)el.innerHTML=`<span style="color:#ffb3ba">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message)}</span>`;}}
+function openVuln(){const A=VulnStore.load(),f=UI.vf,L=VULN.filter(v=>f==='ALL'||v.dom===f),sm=VulnStore.summary();
+ openModal(`<h2>🧩 แบบประเมิน 117 ตัวชี้วัดความเปราะบาง</h2>
+ <div class="notice" style="margin:6px 0">คะแนน Before มาจากข้อมูลเดิม คะแนน After ต้องประเมินจาก<b>หลักฐานจริง</b> (เอกสาร ภาพถ่าย ผลตรวจ) แยกจากผลการซ้อม ใช้เกณฑ์ 1–3 เดียวกับคะแนน Before · ข้อมูลเก็บในเบราว์เซอร์นี้ และส่งสรุปไป Google Sheets พร้อมผลการซ้อม</div>
+ <table class="t"><tr><th>ด้าน</th><th>จำนวน</th><th>Before เฉลี่ย</th><th>ประเมิน After แล้ว</th><th>After เฉลี่ย</th></tr>${Object.keys(VULN_DOM).map(d=>`<tr><td>${VULN_DOM[d]}</td><td>${sm[d].n}</td><td>${sm[d].beforeAvg}</td><td>${sm[d].assessed}</td><td>${sm[d].afterAvg??'-'}</td></tr>`).join('')}</table>
+ <div class="acts" style="margin:10px 0">${['ALL',...Object.keys(VULN_DOM)].map(d=>`<button class="btn sm ${f===d?'':'ghost'}" data-act="vf" data-d="${d}">${d==='ALL'?'ทั้งหมด (117)':VULN_DOM[d]}</button>`).join('')}</div>
+ <div style="max-height:46vh;overflow:auto"><table class="t"><tr><th>รหัส</th><th>ตัวชี้วัด</th><th>Before</th><th>After</th><th>หลักฐาน</th></tr>${L.map(v=>{const a=A[v.id]||{};return`<tr><td>${v.id}</td><td>${esc(v.text)}</td><td>${v.before}</td><td><select class="vsel" data-id="${v.id}"><option value="">-</option>${[1,2,3].map(n=>`<option${String(a.a)===String(n)?' selected':''}>${n}</option>`).join('')}</select></td><td><input type="text" class="vev" data-id="${v.id}" value="${esc(a.ev||'')}" placeholder="ระบุหลักฐาน" style="width:100%"></td></tr>`;}).join('')}</table></div>
+ <div class="acts" style="margin-top:10px"><button class="btn green" data-act="vulnSave">💾 บันทึก</button><button class="btn ghost" data-act="vulnCSV">⬇ CSV</button><button class="btn ghost" data-act="vulnClose">ปิด (บันทึกอัตโนมัติ)</button></div>`,true);}
+function saveVulnInputs(t){const A=VulnStore.load();$('#modalBox .vsel').forEach(s=>{const id=s.dataset.id,inp=$(`#modalBox .vev[data-id="${id}"]`),ev=inp?inp.value.trim():'';if(s.value||ev)A[id]={a:s.value,ev,at:new Date().toISOString()};else delete A[id];});VulnStore.save(A);if(t)toast('บันทึกคะแนน After แล้ว','ok');}
+function showBld(id){const b=BLD[id],inc=S?S.inc.filter(i=>i.st!=='resolved'&&INC[i.key].b===id):[];
+ $('#bldInfo').innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><h3 style="font-size:15px">${esc(b.name)}</h3><button class="btn sm ghost" data-act="bldClose">✕</button></div>
+ <div class="small">ระบบ/บริการสำคัญ</div><ul style="padding-left:18px;font-size:12.5px;line-height:1.6">${b.sys.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+ ${S?(BMETER[id]||[]).map(k=>{const v=S.meters[k];return`<div class="meter"><span>${METERS[k]}</span><div class="bar"><i style="width:${v}%;background:${mColor(v)}"></i></div><b>${Math.round(v)}</b></div>`;}).join(''):''}
+ ${inc.length?'<div class="small" style="margin-top:6px">เหตุการณ์ในพื้นที่</div><div class="acts">'+inc.map(i=>`<button class="btn sm red" data-act="openInc" data-u="${i.uid}">🚨 ${esc(INC[i.key].t)}</button>`).join('')+'</div>':'<div class="small" style="margin-top:6px">ไม่มีเหตุการณ์ในพื้นที่</div>'}
+ <div class="acts"><button class="btn sm" data-act="enterBld" data-b="${id}">🧍 เข้าสู่พื้นที่</button><button class="btn sm ghost" data-act="focusBld" data-b="${id}">🎯 ซูมไปที่อาคาร</button></div><div class="small" style="margin-top:6px">ตำแหน่งเป็นพื้นที่สมมติ</div>`;
+ $('#bldInfo').classList.remove('hidden');}
+
+/* ----- เริ่มเกม / เล่นต่อ ----- */
+function startGame(){if(!UI.selScn)return;S=newState(UI.selScn,$('#inFacil').value.trim(),$('#inParts').value.trim());UI.queue=[];UI.selTeam=null;UI.av={x:-12,z:30,yaw:Math.PI,pitch:0};initGame(true);}
+function resumeGame(){try{const s=JSON.parse(localStorage.getItem(CONFIG.LS_SES));if(!s||!s.sessionId||s.ended||!Array.isArray(s.dec))throw 0;S=s;UI.queue=[];UI.selTeam=null;initGame(false);toast('กลับมาเล่นต่อจาก '+fmtT(S.t),'ok');}
+ catch(e){toast('ไม่พบข้อมูลการเล่นที่บันทึกไว้','warn');localStorage.removeItem(CONFIG.LS_SES);$('#btnResume').classList.add('hidden');}}
+function initGame(fresh){show('game');$('#bldInfo').classList.add('hidden');$('#left').classList.remove('open');$('#right').classList.remove('open');
+ if(R){try{R.dispose();}catch(e){}R=null;}
+ try{R=HAS3D?make3D($('#stage')):make2D($('#stage'));}catch(e){console.error(e);toast('สร้างฉาก 3D ไม่สำเร็จ — ใช้แผนที่ 2D แทน','warn');$('#stage').innerHTML='';R=make2D($('#stage'));}
+ R.setRoutes(UI.routes);R.setLabels(UI.labels);setCamUI('orbit',true);
+ $('#tbScn').textContent=SCN[S.scn].ic+' '+SCN[S.scn].n;if(!S.speed)S.speed=S.prevSpeed||1;speedUI();
+ UI.tab='inc';$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='inc'));
+ if(fresh){log('▶ เริ่มสถานการณ์: '+SCN[S.scn].n,'phase');saveSheets('START');}
+ else{log('⟲ กลับมาเล่นต่อ','phase');if(S.mode==='training')S.inc.filter(i=>i.q==null&&i.st!=='resolved').forEach(i=>UI.queue.push(i.uid));}
+ renderHUD();renderTab();if(S.mode==='training'&&!UI.modal)nextQueued();}
+
+/* ----- Main loop ----- */
+let lastT=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-lastT)/1000);lastT=now;
+ if(!S||UI.screen!=='game')return;
+ const paused=S.speed===0||(UI.modal&&S.mode==='training');
+ if(!S.ended&&!paused)Game.tick(dt/CONFIG.SPM*S.speed);
+ if(UI.screen!=='game')return;
+ const pb=$('#pauseBanner');pb.classList.toggle('hidden',!paused);if(paused)pb.textContent=S.speed===0?'⏸ หยุดเวลาชั่วคราว (กด Space หรือ ▶ เพื่อเล่นต่อ)':'⏸ หยุดเวลาระหว่างตัดสินใจ (โหมดฝึกอบรม)';
+ try{if(R)R.update(dt,now/1000);}catch(e){console.error(e);}
+ SFX.rain(S.wx.rain);
+ if(now-UI.lastUI>250){UI.lastUI=now;renderHUD();}
+ if(now-UI.lastTab>700){UI.lastTab=now;if(!UI.ptr)renderTab();}
+ if(now-UI.lastSave>5000){UI.lastSave=now;persist();}}
+
+/* ----- Events ----- */
+document.addEventListener('pointerdown',()=>SFX.init(),{once:true});
+$('#right').addEventListener('pointerdown',()=>UI.ptr=true);
+addEventListener('pointerup',()=>setTimeout(()=>UI.ptr=false,250));
+document.addEventListener('click',e=>{
+ const sc=e.target.closest('[data-scn]');if(sc){UI.selScn=sc.dataset.scn;renderScn();$('#btnLaunch').disabled=false;return;}
+ const el=e.target.closest('[data-act],[data-speed],[data-cam],[data-tab],#labels [data-b],#labels [data-team],#labels [data-u]');if(!el)return;
+ const {act,team,u,k,b,d}=el.dataset;
+ if(el.dataset.speed!==undefined)return setSpeed(+el.dataset.speed);
+ if(el.dataset.cam)return setCamUI(el.dataset.cam);
+ if(el.dataset.tab){UI.tab=el.dataset.tab;$('#tabs button').forEach(x=>x.classList.toggle('on',x===el));return renderTab();}
+ if(!act){if(!S)return;if(b)return showBld(b);if(team)return selectTeam(team);if(u)return incClick(u);return;}
+ switch(act){
+  case'newGame':show('select');break;
+  case'resume':resumeGame();break;
+  case'recent':openRecent();break;
+  case'vuln':openVuln();break;
+  case'toStart':show('start');$('#btnResume').classList.toggle('hidden',!localStorage.getItem(CONFIG.LS_SES));Queue.info();break;
+  case'launch':startGame();break;
+  case'routes':UI.routes=!UI.routes;el.classList.toggle('on',UI.routes);if(R)R.setRoutes(UI.routes);break;
+  case'labels':UI.labels=!UI.labels;el.classList.toggle('on',UI.labels);if(R)R.setLabels(UI.labels);break;
+  case'sound':Settings.sound=!Settings.sound;Settings.save();el.classList.toggle('on',Settings.sound);$('#chkSound').checked=Settings.sound;SFX.init();break;
+  case'saveNow':saveSheets('MANUAL');break;
+  case'endGame':if(S&&!S.ended&&confirm('จบสถานการณ์และสร้างรายงาน AAR?'))Game.end();break;
+  case'request':openRequest();break;
+  case'req':Game.request(k);openRequest();break;
+  case'eoc':if(S)Game.openEOC();break;
+  case'tgLeft':$('#left').classList.toggle('open');$('#right').classList.remove('open');break;
+  case'tgRight':$('#right').classList.toggle('open');$('#left').classList.remove('open');break;
+  case'openInc':incClick(u);break;
+  case'dispatch':Game.dispatch(team,u);if(UI.modal&&UI.cur===u)openIncident(u);renderTab();break;
+  case'dispatchReq':{const i=findInc(u);if(i)INC[i.key].req.forEach(id=>{if(S.teams[id].task!==u)Game.dispatch(id,u);});if(UI.modal&&UI.cur===u)openIncident(u);renderTab();break;}
+  case'decide':{const v=$('#modalBox input[name="opt"]:checked');if(!v){toast('กรุณาเลือกแนวทางก่อน','warn');break;}Game.decide(UI.cur,+v.value);openIncident(UI.cur);break;}
+  case'closeModal':closeModal();break;
+  case'selTeam':selectTeam(team);break;
+  case'recall':Game.recall(team);renderTab();break;
+  case'focusTeam':setCamUI('orbit',true);R.focus(S.teams[team].x,S.teams[team].z);break;
+  case'vf':saveVulnInputs(false);UI.vf=d;openVuln();break;
+  case'vulnSave':saveVulnInputs(true);openVuln();break;
+  case'vulnClose':saveVulnInputs(false);closeModal();break;
+  case'vulnCSV':{saveVulnInputs(false);const A=VulnStore.load();download('KSK_117_Indicators.csv',toCSV({'117 ตัวชี้วัด':[['รหัส','ด้าน','ตัวชี้วัด','Before','After','หลักฐาน','วันที่ประเมิน'],...VULN.map(v=>[v.id,VULN_DOM[v.dom],v.text,v.before,(A[v.id]||{}).a||'',(A[v.id]||{}).ev||'',(A[v.id]||{}).at||''])]}),'text/csv;charset=utf-8');break;}
+  case'bldClose':$('#bldInfo').classList.add('hidden');break;
+  case'enterBld':{const B=BLD[b],dx=B.door[0]-B.x,dz=B.door[1]-B.z,L=Math.hypot(dx,dz)||1;UI.av={x:B.door[0]+dx/L*3,z:B.door[1]+dz/L*3,yaw:Math.atan2(-dx,-dz),pitch:0};setCamUI('tps');$('#bldInfo').classList.add('hidden');break;}
+  case'focusBld':setCamUI('orbit',true);R.focus(BLD[b].x,BLD[b].z);break;
+  case'aarPDF':window.print();break;
+  case'aarXLS':if(UI.aar)download(`KSK_AAR_${UI.aar.sum.sessionId}.xls`,toXLS(UI.aar),'application/vnd.ms-excel');break;
+  case'aarCSV':if(UI.aar)download(`KSK_AAR_${UI.aar.sum.sessionId}.csv`,toCSV(aarRows(UI.aar)),'text/csv;charset=utf-8');break;
+  case'aarSave':if(UI.aarPayload)Sync.send(UI.aarPayload);break;
+ }});
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase();
+ if(k==='escape'&&UI.modal){closeModal();return;}if(UI.screen!=='game')return;
+ if(k===' '){e.preventDefault();setSpeed(0);}else if(['1','2','3','4'].includes(k))setCamUI(['orbit','bird','fps','tps'][+k-1]);
+ else if(k==='escape')$('#bldInfo').classList.add('hidden');else UI.keys.add(k);});
+addEventListener('keyup',e=>UI.keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>UI.keys.clear());
+addEventListener('beforeunload',persist);
+$('#dpad [data-dir]').forEach(btn=>{const k=btn.dataset.dir;btn.addEventListener('pointerdown',e=>{e.preventDefault();UI.keys.add(k);});['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,()=>UI.keys.delete(k)));});
+const setQ=v=>{Settings.quality=v;Settings.save();$('#selQualityStart').value=$('#selQuality').value=v;if(R)R.setQuality();};
+$('#selQualityStart').addEventListener('change',e=>setQ(e.target.value));
+$('#selQuality').addEventListener('change',e=>setQ(e.target.value));
+$('#selMode').addEventListener('change',e=>{Settings.mode=e.target.value;Settings.save();});
+$('#chkSound').addEventListener('change',e=>{Settings.sound=e.target.checked;Settings.save();$('[data-act="sound"]').classList.toggle('on',Settings.sound);});
+
+/* ----- Boot ----- */
+function prog(p,t){$('#loadfill').style.width=p+'%';$('#loadstep').textContent=t;}
+async function boot(){Settings.load();$('#selQualityStart').value=$('#selQuality').value=Settings.quality;$('#selMode').value=Settings.mode;$('#chkSound').checked=Settings.sound;$('[data-act="sound"]').classList.toggle('on',Settings.sound);
+ prog(15,'ตรวจสอบการรองรับ WebGL...');HAS3D=await load3D();
+ prog(55,HAS3D?'โหลดระบบ 3D สำเร็จ':'อุปกรณ์ไม่รองรับ WebGL — จะใช้แผนที่ 2D แทน');
+ renderScn();prog(75,'ตรวจสอบการเชื่อมต่อ Google Sheets...');await Promise.race([API.health(),sleep(5000)]);Queue.info();
+ prog(100,'พร้อมใช้งาน');await sleep(250);show('start');$('#btnResume').classList.toggle('hidden',!localStorage.getItem(CONFIG.LS_SES));
+ Sync.flush();setInterval(()=>{if(Queue.list().length)Sync.flush();},60000);requestAnimationFrame(loop);}
+boot();
+</script>
+</body>
+</html>  
